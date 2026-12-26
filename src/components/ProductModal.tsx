@@ -123,12 +123,12 @@ export function ProductModal({
                   {product.name}
                 </h2>
 
-                <div className="mt-2 flex items-baseline gap-2.5">
-                  <span className="text-xl font-bold text-[#141414]">
+                <div className="mt-2 flex items-baseline gap-2.5 tabular-nums">
+                  <span className="text-xl font-bold text-[#0E0E0D]">
                     {product.price} DH
                   </span>
                   {product.compareAtPrice && (
-                    <span className="text-sm text-[#8C8C86] line-through">
+                    <span className="text-sm text-[#8E8C84] line-through">
                       {product.compareAtPrice} DH
                     </span>
                   )}
@@ -192,8 +192,8 @@ export function ProductModal({
                           {active && (
                             <motion.span
                               layoutId="modal-size-pill"
-                              transition={{ type: 'spring', stiffness: 450, damping: 32 }}
-                              className="absolute inset-0 rounded-xl bg-[#141414] -z-0"
+                              transition={{ type: 'spring', bounce: 0, duration: 0.34 }}
+                              className="absolute inset-0 rounded-xl bg-[#0E0E0D] -z-0"
                             />
                           )}
                           <span className="relative z-10">{s}</span>

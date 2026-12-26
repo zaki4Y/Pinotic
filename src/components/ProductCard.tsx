@@ -66,20 +66,20 @@ export function ProductCard({
       {/* Image Container with 3D Tilt */}
       <motion.div
         style={{ rotateX, rotateY, transformStyle: 'preserve-3d' }}
-        className="relative aspect-[3/4] w-full overflow-hidden rounded-2xl bg-[#F2F2EF] border border-[#E4E4DF]/80 will-change-transform"
+        className="relative aspect-[3/4] w-full overflow-hidden rounded-2xl bg-[#F2F1EC] ring-1 ring-inset ring-black/[0.05] will-change-transform"
       >
         <img
           src={product.image}
           alt={product.name}
           loading="lazy"
           style={{ filter: activeFilter }}
-          className="h-full w-full object-cover object-center transition-[transform,filter] duration-500 ease-[cubic-bezier(0.23,1,0.32,1)] group-hover:scale-[1.04]"
+          className="h-full w-full object-cover object-center hover-zoom-img"
         />
 
         {/* Top Badges */}
         <div className="absolute top-3 left-3 right-3 flex items-center justify-between pointer-events-none">
           {product.badge ? (
-            <span className="rounded-full bg-[#141414] px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wider text-[#FAFAF8]">
+            <span className="rounded-full bg-[#0E0E0D]/90 backdrop-blur-md px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.14em] text-[#FAF9F6] ring-1 ring-inset ring-white/10">
               {product.badge}
             </span>
           ) : (
@@ -93,19 +93,21 @@ export function ProductCard({
               onQuickView(product);
             }}
             aria-label={`Aperçu rapide ${product.name}`}
-            className="pointer-events-auto h-8 w-8 rounded-full bg-white/90 backdrop-blur-sm border border-[#E4E4DF] flex items-center justify-center text-[#141414] opacity-0 translate-y-1 group-hover:opacity-100 group-hover:translate-y-0 transition-all duration-200 hover:bg-[#141414] hover:text-white cursor-pointer"
+            className="pointer-events-auto h-8 w-8 rounded-full bg-white/90 backdrop-blur-md ring-1 ring-black/[0.06] flex items-center justify-center text-[#0E0E0D] opacity-0 translate-y-1 group-hover:opacity-100 group-hover:translate-y-0 transition-all duration-200 hover:bg-[#0E0E0D] hover:text-white cursor-pointer"
           >
             <Eye className="w-3.5 h-3.5" />
           </button>
         </div>
 
         {/* Quick-Size Hover Bar */}
-        <div className="absolute inset-x-2.5 bottom-2.5 rounded-xl bg-[#FAFAF8]/92 backdrop-blur-md p-2 border border-[#E4E4DF] shadow-sm opacity-0 translate-y-2 group-hover:opacity-100 group-hover:translate-y-0 transition-all duration-250 ease-[cubic-bezier(0.23,1,0.32,1)]">
+        <div className="absolute inset-x-2.5 bottom-2.5 rounded-xl bg-[#FAF9F6]/90 backdrop-blur-xl p-2.5 ring-1 ring-inset ring-black/[0.07] shadow-[0_12px_24px_-8px_rgba(0,0,0,0.14)] opacity-0 translate-y-2 group-hover:opacity-100 group-hover:translate-y-0 transition-all duration-250 ease-[cubic-bezier(0.23,1,0.32,1)]">
           <div className="flex items-center justify-between mb-1.5 px-1">
-            <span className="text-[10px] font-semibold uppercase tracking-wider text-[#5E5E5A]">
+            <span className="text-[10px] font-semibold uppercase tracking-[0.16em] text-[#5C5B57]">
               Ajout rapide
             </span>
-            <span className="text-[10px] text-[#8C8C86]">{product.gsm}</span>
+            <span className="text-[10px] font-medium text-[#8E8C84] tabular-nums">
+              {product.gsm}
+            </span>
           </div>
           <div className="grid grid-cols-4 gap-1">
             {product.sizes.map((size) => {
@@ -115,10 +117,10 @@ export function ProductCard({
                   key={size}
                   type="button"
                   onClick={(e) => handleQuickAdd(e, size)}
-                  className={`h-7 rounded-lg text-[11px] font-semibold transition-colors cursor-pointer flex items-center justify-center ${
+                  className={`h-7 rounded-lg text-[11px] font-semibold transition-colors duration-150 cursor-pointer flex items-center justify-center ${
                     isAdded
-                      ? 'bg-[#141414] text-white'
-                      : 'bg-[#F2F2EF] text-[#141414] hover:bg-[#141414] hover:text-white'
+                      ? 'bg-[#0E0E0D] text-white'
+                      : 'bg-[#E9E7E0]/75 text-[#0E0E0D] hover:bg-[#0E0E0D] hover:text-white'
                   }`}
                 >
                   {isAdded ? <Check className="w-3 h-3" /> : size}
@@ -132,15 +134,15 @@ export function ProductCard({
       {/* Product Info */}
       <div className="mt-3.5 flex flex-col gap-1 px-0.5">
         <div className="flex items-start justify-between gap-2">
-          <h3 className="text-sm font-semibold text-[#141414] leading-snug group-hover:underline decoration-[#141414]/30 underline-offset-4">
+          <h3 className="text-[13px] sm:text-sm font-semibold text-[#0E0E0D] leading-snug tracking-[-0.01em] group-hover:underline decoration-[#B8A88A] underline-offset-4">
             {product.name}
           </h3>
-          <div className="flex items-baseline gap-1.5 shrink-0">
-            <span className="text-sm font-bold text-[#141414]">
+          <div className="flex items-baseline gap-1.5 shrink-0 tabular-nums">
+            <span className="text-[13px] sm:text-sm font-bold text-[#0E0E0D]">
               {product.price} DH
             </span>
             {product.compareAtPrice && (
-              <span className="text-xs text-[#8C8C86] line-through">
+              <span className="text-xs text-[#8E8C84] line-through">
                 {product.compareAtPrice} DH
               </span>
             )}

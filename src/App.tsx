@@ -1,5 +1,11 @@
 import { useMemo, useState } from 'react';
-import { MotionConfig, motion, AnimatePresence } from 'motion/react';
+import {
+  MotionConfig,
+  motion,
+  AnimatePresence,
+  useScroll,
+  useSpring,
+} from 'motion/react';
 import { SlidersHorizontal, ArrowUpDown, Sparkles } from 'lucide-react';
 import {
   CATEGORIES,
@@ -15,10 +21,17 @@ import { ProductModal } from './components/ProductModal';
 import { CartDrawer, CartItem } from './components/CartDrawer';
 import { TrustAndFooter } from './components/LookbookMarquee';
 import { Showcase3D } from './components/Showcase3D';
+import { LookbookParallax } from './components/LookbookParallax';
 
 type SortOption = 'featured' | 'price-asc' | 'price-desc';
 
 export function App() {
+  const { scrollYProgress } = useScroll();
+  const smoothProgress = useSpring(scrollYProgress, {
+    stiffness: 220,
+    damping: 32,
+    restDelta: 0.001,
+  });
   const [activeCategory, setActiveCategory] = useState<Category>('Tous');
   const [sortBy, setSortBy] = useState<SortOption>('featured');
   const [searchQuery, setSearchQuery] = useState('');
@@ -100,6 +113,11 @@ export function App() {
 
   return (
     <MotionConfig reducedMotion="user">
+      {/* GPU Scroll Progress Hairline */}
+      <motion.div
+        style={{ scaleX: smoothProgress, transformOrigin: '0% 50%' }}
+        className="fixed top-0 left-0 right-0 h-[2px] bg-[#B8A88A] z-50 pointer-events-none"
+      />
       <div className="min-h-screen flex flex-col bg-[#FAFAF8] text-[#141414]">
         <Navbar
           activeCategory={activeCategory}
@@ -123,6 +141,8 @@ export function App() {
             onQuickView={setQuickViewProduct}
             onSelectPacks={() => scrollToCollection('Packs')}
           />
+
+          <LookbookParallax onQuickView={setQuickViewProduct} />
 
           {/* Pack Hiver Editorial Banner */}
           <section className="border-b border-[#E4E4DF] bg-[#141414] text-[#FAFAF8]">
@@ -217,10 +237,10 @@ export function App() {
                           layoutId="collection-filter-pill"
                           transition={{
                             type: 'spring',
-                            stiffness: 420,
-                            damping: 32,
+                            bounce: 0,
+                            duration: 0.32,
                           }}
-                          className="absolute inset-0 rounded-full bg-[#141414] -z-0"
+                          className="absolute inset-0 rounded-full bg-[#0E0E0D] -z-0"
                         />
                       )}
                       <span className="relative z-10">{cat}</span>
