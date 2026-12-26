@@ -40,15 +40,7 @@ export function App() {
     null
   );
   const [cartOpen, setCartOpen] = useState(false);
-  const [cartItems, setCartItems] = useState<CartItem[]>([
-    {
-      key: 'pinotic-capuche-noir-480-L-Noir Profond',
-      product: PRODUCTS[0],
-      size: 'L',
-      color: 'Noir Profond',
-      quantity: 1,
-    },
-  ]);
+  const [cartItems, setCartItems] = useState<CartItem[]>([]);
 
   const filteredProducts = useMemo(() => {
     let list = PRODUCTS.filter((p) => {
