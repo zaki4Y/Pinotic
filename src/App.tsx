@@ -1,0 +1,316 @@
+import { useMemo, useState } from 'react';
+import { MotionConfig, motion, AnimatePresence } from 'motion/react';
+import { SlidersHorizontal, ArrowUpDown, Sparkles } from 'lucide-react';
+import {
+  CATEGORIES,
+  Category,
+  PRODUCTS,
+  Product,
+  Size,
+} from './data/products';
+import { Navbar } from './components/Navbar';
+import { Hero } from './components/Hero';
+import { ProductCard } from './components/ProductCard';
+import { ProductModal } from './components/ProductModal';
+import { CartDrawer, CartItem } from './components/CartDrawer';
+import { TrustAndFooter } from './components/LookbookMarquee';
+import { Showcase3D } from './components/Showcase3D';
+
+type SortOption = 'featured' | 'price-asc' | 'price-desc';
+
+export function App() {
+  const [activeCategory, setActiveCategory] = useState<Category>('Tous');
+  const [sortBy, setSortBy] = useState<SortOption>('featured');
+  const [searchQuery, setSearchQuery] = useState('');
+  const [currentPage, setCurrentPage] = useState<number | 'all'>('all');
+  const [quickViewProduct, setQuickViewProduct] = useState<Product | null>(
+    null
+  );
+  const [cartOpen, setCartOpen] = useState(false);
+  const [cartItems, setCartItems] = useState<CartItem[]>([
+    {
+      key: 'pinotic-capuche-noir-480-L-Noir Profond',
+      product: PRODUCTS[0],
+      size: 'L',
+      color: 'Noir Profond',
+      quantity: 1,
+    },
+  ]);
+
+  const filteredProducts = useMemo(() => {
+    let list = PRODUCTS.filter((p) => {
+      const matchCat =
+        activeCategory === 'Tous' || p.category === activeCategory;
+      const q = searchQuery.trim().toLowerCase();
+      const matchSearch =
+        !q ||
+        p.name.toLowerCase().includes(q) ||
+        p.subtitle.toLowerCase().includes(q) ||
+        p.category.toLowerCase().includes(q);
+      const matchPage =
+        currentPage === 'all' ||
+        activeCategory !== 'Tous' ||
+        q.length > 0 ||
+        p.page === currentPage;
+      return matchCat && matchSearch && matchPage;
+    });
+
+    if (sortBy === 'price-asc') {
+      list = [...list].sort((a, b) => a.price - b.price);
+    } else if (sortBy === 'price-desc') {
+      list = [...list].sort((a, b) => b.price - a.price);
+    }
+    return list;
+  }, [activeCategory, sortBy, searchQuery, currentPage]);
+
+  const handleAddToCart = (product: Product, size: Size, color: string) => {
+    const key = `${product.id}-${size}-${color}`;
+    setCartItems((prev) => {
+      const existing = prev.find((i) => i.key === key);
+      if (existing) {
+        return prev.map((i) =>
+          i.key === key ? { ...i, quantity: i.quantity + 1 } : i
+        );
+      }
+      return [...prev, { key, product, size, color, quantity: 1 }];
+    });
+  };
+
+  const handleUpdateQty = (key: string, delta: number) => {
+    setCartItems((prev) =>
+      prev
+        .map((i) =>
+          i.key === key ? { ...i, quantity: i.quantity + delta } : i
+        )
+        .filter((i) => i.quantity > 0)
+    );
+  };
+
+  const handleRemoveItem = (key: string) => {
+    setCartItems((prev) => prev.filter((i) => i.key !== key));
+  };
+
+  const cartCount = cartItems.reduce((sum, i) => sum + i.quantity, 0);
+
+  const scrollToCollection = (cat?: Category) => {
+    if (cat) setActiveCategory(cat);
+    const el = document.getElementById('collection');
+    if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  };
+
+  return (
+    <MotionConfig reducedMotion="user">
+      <div className="min-h-screen flex flex-col bg-[#FAFAF8] text-[#141414]">
+        <Navbar
+          activeCategory={activeCategory}
+          onSelectCategory={(cat) => {
+            setActiveCategory(cat);
+            setCurrentPage('all');
+          }}
+          cartCount={cartCount}
+          onOpenCart={() => setCartOpen(true)}
+          searchQuery={searchQuery}
+          onSearchChange={setSearchQuery}
+        />
+
+        <main className="flex-1">
+          <Hero
+            onExplore={() => scrollToCollection('Tous')}
+            onSelectPacks={() => scrollToCollection('Packs')}
+          />
+
+          <Showcase3D
+            onQuickView={setQuickViewProduct}
+            onSelectPacks={() => scrollToCollection('Packs')}
+          />
+
+          {/* Pack Hiver Editorial Banner */}
+          <section className="border-b border-[#E4E4DF] bg-[#141414] text-[#FAFAF8]">
+            <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-5 flex flex-col sm:flex-row items-center justify-between gap-4">
+              <div className="flex items-center gap-3 text-center sm:text-left">
+                <span className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-white/10">
+                  <Sparkles className="w-4 h-4" />
+                </span>
+                <div>
+                  <p className="text-xs sm:text-sm font-semibold">
+                    Offre Winter Pack : 2 Capuches Heavyweight pour 450 DH au lieu de 600 DH
+                  </p>
+                  <p className="text-[11px] text-white/60">
+                    Livraison gratuite incluse • Paiement à la réception
+                  </p>
+                </div>
+              </div>
+              <motion.button
+                whileTap={{ scale: 0.97 }}
+                type="button"
+                onClick={() => scrollToCollection('Packs')}
+                className="shrink-0 rounded-full bg-[#FAFAF8] text-[#141414] px-4 py-2 text-xs font-semibold hover:bg-white/90 transition-colors cursor-pointer"
+              >
+                Voir les Packs
+              </motion.button>
+            </div>
+          </section>
+
+          {/* Collection: Vous pouvez aussi aimer */}
+          <section
+            id="collection"
+            className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-12 sm:py-16"
+          >
+            {/* Collection Header */}
+            <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 pb-8 border-b border-[#E4E4DF]">
+              <div>
+                <span className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#5E5E5A]">
+                  Collection PINOTIC
+                </span>
+                <h2 className="mt-1.5 font-display text-3xl sm:text-4xl font-extrabold tracking-[-0.03em] text-[#141414]">
+                  Vous pouvez aussi aimer
+                </h2>
+              </div>
+
+              {/* Sort + Count */}
+              <div className="flex items-center gap-3">
+                <span className="text-xs text-[#5E5E5A]">
+                  {filteredProducts.length} pièce
+                  {filteredProducts.length > 1 ? 's' : ''}
+                </span>
+                <div className="relative inline-flex items-center">
+                  <ArrowUpDown className="w-3.5 h-3.5 text-[#5E5E5A] absolute left-3 pointer-events-none" />
+                  <select
+                    value={sortBy}
+                    onChange={(e) => setSortBy(e.target.value as SortOption)}
+                    aria-label="Trier les produits"
+                    className="h-9 rounded-full border border-[#E4E4DF] bg-white pl-8 pr-4 text-xs font-medium text-[#141414] focus:outline-none focus:border-[#141414] cursor-pointer"
+                  >
+                    <option value="featured">Mis en avant</option>
+                    <option value="price-asc">Prix : croissant</option>
+                    <option value="price-desc">Prix : décroissant</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+
+            {/* Category Filter Pills */}
+            <div className="py-5 flex items-center justify-between gap-4 flex-wrap">
+              <div className="flex items-center gap-1.5 flex-wrap">
+                <span className="inline-flex items-center gap-1.5 text-xs font-medium text-[#5E5E5A] mr-2">
+                  <SlidersHorizontal className="w-3.5 h-3.5" />
+                  Filtres :
+                </span>
+                {CATEGORIES.map((cat) => {
+                  const active = activeCategory === cat;
+                  return (
+                    <button
+                      key={cat}
+                      type="button"
+                      onClick={() => {
+                        setActiveCategory(cat);
+                        setCurrentPage('all');
+                      }}
+                      className={`relative px-3.5 py-1.5 rounded-full text-xs font-medium transition-colors cursor-pointer ${
+                        active
+                          ? 'text-[#FAFAF8]'
+                          : 'bg-[#F2F2EF] text-[#5E5E5A] hover:text-[#141414]'
+                      }`}
+                    >
+                      {active && (
+                        <motion.span
+                          layoutId="collection-filter-pill"
+                          transition={{
+                            type: 'spring',
+                            stiffness: 420,
+                            damping: 32,
+                          }}
+                          className="absolute inset-0 rounded-full bg-[#141414] -z-0"
+                        />
+                      )}
+                      <span className="relative z-10">{cat}</span>
+                    </button>
+                  );
+                })}
+              </div>
+
+              {/* Page Selector (mirrors ?page=1..3 collection browsing) */}
+              {activeCategory === 'Tous' && !searchQuery && (
+                <div className="flex items-center gap-1 text-xs">
+                  <span className="text-[#8C8C86] mr-1">Page :</span>
+                  {(['all', 1, 2, 3] as const).map((pg) => (
+                    <button
+                      key={String(pg)}
+                      type="button"
+                      onClick={() => setCurrentPage(pg)}
+                      className={`h-7 min-w-7 px-2 rounded-full font-medium transition-colors cursor-pointer ${
+                        currentPage === pg
+                          ? 'bg-[#141414] text-[#FAFAF8]'
+                          : 'bg-[#F2F2EF] text-[#5E5E5A] hover:text-[#141414]'
+                      }`}
+                    >
+                      {pg === 'all' ? 'Tout' : pg}
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
+
+            {/* Product Grid with Layout Choreography */}
+            {filteredProducts.length === 0 ? (
+              <div className="py-20 text-center">
+                <p className="font-display text-lg font-bold text-[#141414]">
+                  Aucun article trouvé
+                </p>
+                <p className="mt-1 text-xs text-[#5E5E5A]">
+                  Essayez un autre filtre ou réinitialisez votre recherche.
+                </p>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setActiveCategory('Tous');
+                    setSearchQuery('');
+                    setCurrentPage('all');
+                  }}
+                  className="mt-4 rounded-full bg-[#141414] px-5 py-2 text-xs font-semibold text-white cursor-pointer"
+                >
+                  Réinitialiser
+                </button>
+              </div>
+            ) : (
+              <motion.div
+                layout
+                className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-x-4 gap-y-8 sm:gap-x-6 sm:gap-y-10"
+              >
+                <AnimatePresence mode="popLayout">
+                  {filteredProducts.map((product) => (
+                    <ProductCard
+                      key={product.id}
+                      product={product}
+                      onQuickView={setQuickViewProduct}
+                      onAddToCart={handleAddToCart}
+                    />
+                  ))}
+                </AnimatePresence>
+              </motion.div>
+            )}
+          </section>
+        </main>
+
+        <TrustAndFooter />
+
+        <ProductModal
+          product={quickViewProduct}
+          onClose={() => setQuickViewProduct(null)}
+          onAddToCart={handleAddToCart}
+        />
+
+        <CartDrawer
+          open={cartOpen}
+          onClose={() => setCartOpen(false)}
+          items={cartItems}
+          onUpdateQty={handleUpdateQty}
+          onRemoveItem={handleRemoveItem}
+          onClearCart={() => setCartItems([])}
+        />
+      </div>
+    </MotionConfig>
+  );
+}
+
+export default App;
