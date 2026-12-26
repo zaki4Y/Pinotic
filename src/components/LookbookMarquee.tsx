@@ -28,7 +28,7 @@ export function TrustAndFooter() {
   return (
     <>
       {/* Trust Pillars */}
-      <section className="border-t border-[#E4E4DF] bg-[#F2F2EF]/60 py-14 sm:py-16">
+      <section className="border-t border-[#E5E3DC] bg-[#F2F1EC]/70 py-14 sm:py-16">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
             {PILLARS.map((item, idx) => {
@@ -44,15 +44,15 @@ export function TrustAndFooter() {
                     delay: idx * 0.06,
                     ease: [0.23, 1, 0.32, 1],
                   }}
-                  className="rounded-2xl bg-[#FAFAF8] border border-[#E4E4DF] p-5"
+                  className="rounded-2xl bg-[#FAF9F6] border border-[#E5E3DC] p-5"
                 >
-                  <div className="h-9 w-9 rounded-full bg-[#141414] text-[#FAFAF8] flex items-center justify-center mb-4">
+                  <div className="h-9 w-9 rounded-full bg-[#0E0E0D] text-[#FAF9F6] flex items-center justify-center mb-4">
                     <Icon className="w-4 h-4" />
                   </div>
-                  <h3 className="text-sm font-bold text-[#141414]">
+                  <h3 className="text-sm font-bold text-[#0E0E0D]">
                     {item.title}
                   </h3>
-                  <p className="mt-1.5 text-xs text-[#5E5E5A] leading-relaxed">
+                  <p className="mt-1.5 text-xs text-[#5C5B57] leading-relaxed">
                     {item.desc}
                   </p>
                 </motion.div>
@@ -63,7 +63,7 @@ export function TrustAndFooter() {
       </section>
 
       {/* Editorial Footer */}
-      <footer id="contact" className="bg-[#141414] text-[#FAFAF8] py-12 sm:py-16">
+      <footer id="contact" className="bg-[#0E0E0D] text-[#FAF9F6] py-12 sm:py-16">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 md:grid-cols-12 gap-8 pb-10 border-b border-white/10">
             <div className="md:col-span-5 space-y-3">

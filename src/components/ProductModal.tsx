@@ -19,12 +19,14 @@ export function ProductModal({
   const [size, setSize] = useState<Size>('L');
   const [color, setColor] = useState<string>('');
   const [added, setAdded] = useState(false);
+  const [showSizeGuide, setShowSizeGuide] = useState(false);
 
   useEffect(() => {
     if (product) {
       setSize('L');
       setColor(product.swatches[0]?.name ?? 'Standard');
       setAdded(false);
+      setShowSizeGuide(false);
     }
   }, [product]);
 
@@ -81,7 +83,7 @@ export function ProductModal({
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.97, y: 12 }}
             transition={{ duration: 0.28, ease: EASE_OUT }}
-            className="relative z-10 w-full max-w-3xl max-h-[92dvh] overflow-y-auto md:overflow-hidden rounded-t-3xl sm:rounded-3xl bg-[#FAFAF8] border border-[#E4E4DF] shadow-2xl grid grid-cols-1 md:grid-cols-2"
+            className="relative z-10 w-full max-w-3xl max-h-[92dvh] overflow-y-auto md:overflow-hidden rounded-t-3xl sm:rounded-3xl bg-[#FAF9F6] border border-[#E5E3DC] shadow-2xl grid grid-cols-1 md:grid-cols-2"
           >
             {/* Close */}
             <button
@@ -170,11 +172,53 @@ export function ProductModal({
                     <span className="text-xs font-semibold text-[#141414]">
                       Taille (Coupé Large)
                     </span>
-                    <span className="inline-flex items-center gap-1 text-[11px] text-[#5E5E5A]">
+                    <button
+                      type="button"
+                      onClick={() => setShowSizeGuide((v) => !v)}
+                      className="inline-flex items-center gap-1 text-[11px] font-medium text-[#0E0E0D] underline underline-offset-4 hover:text-[#5C5B57] cursor-pointer"
+                    >
                       <Ruler className="w-3 h-3" />
-                      Prenez votre taille habituelle
-                    </span>
+                      {showSizeGuide ? 'Masquer le guide' : 'Guide des tailles (cm)'}
+                    </button>
                   </div>
+
+                  <AnimatePresence initial={false}>
+                    {showSizeGuide && (
+                      <motion.div
+                        initial={{ height: 0, opacity: 0 }}
+                        animate={{ height: 'auto', opacity: 1 }}
+                        exit={{ height: 0, opacity: 0 }}
+                        transition={{ duration: 0.24, ease: EASE_OUT }}
+                        className="overflow-hidden"
+                      >
+                        <div className="mt-2.5 rounded-xl border border-[#E5E3DC] bg-[#F2F1EC]/70 p-3 text-[11px]">
+                          <div className="grid grid-cols-4 font-semibold text-[#0E0E0D] pb-1.5 border-b border-[#E5E3DC]">
+                            <span>Taille</span>
+                            <span>Poitrine</span>
+                            <span>Longueur</span>
+                            <span>Poids</span>
+                          </div>
+                          {[
+                            ['S', '60 cm', '67 cm', '55–65 kg'],
+                            ['M', '63 cm', '69 cm', '65–75 kg'],
+                            ['L', '66 cm', '72 cm', '75–85 kg'],
+                            ['XL', '69 cm', '74 cm', '85–100 kg'],
+                          ].map(([t, c, l, p]) => (
+                            <div
+                              key={t}
+                              className="grid grid-cols-4 py-1 text-[#5C5B57] tabular-nums"
+                            >
+                              <span className="font-semibold text-[#0E0E0D]">{t}</span>
+                              <span>{c}</span>
+                              <span>{l}</span>
+                              <span>{p}</span>
+                            </div>
+                          ))}
+                        </div>
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
+
                   <div className="mt-2 grid grid-cols-4 gap-2">
                     {product.sizes.map((s) => {
                       const active = size === s;
@@ -210,7 +254,7 @@ export function ProductModal({
                   whileTap={{ scale: 0.98 }}
                   type="button"
                   onClick={handleAdd}
-                  className="w-full h-12 rounded-full bg-[#141414] text-[#FAFAF8] text-sm font-semibold hover:bg-[#2A2A28] transition-colors flex items-center justify-center gap-2 cursor-pointer"
+                  className="w-full h-12 rounded-full bg-[#0E0E0D] text-[#FAF9F6] text-sm font-semibold hover:bg-[#262624] transition-colors flex items-center justify-center gap-2 cursor-pointer"
                 >
                   {added ? (
                     <>

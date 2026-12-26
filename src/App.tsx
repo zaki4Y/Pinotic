@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import {
   MotionConfig,
   motion,
@@ -15,15 +15,29 @@ import {
   Size,
 } from './data/products';
 import { Navbar } from './components/Navbar';
-import { Hero } from './components/Hero';
 import { ProductCard } from './components/ProductCard';
 import { ProductModal } from './components/ProductModal';
 import { CartDrawer, CartItem } from './components/CartDrawer';
 import { TrustAndFooter } from './components/LookbookMarquee';
 import { Showcase3D } from './components/Showcase3D';
 import { LookbookParallax } from './components/LookbookParallax';
+import { CampaignFilm } from './components/CampaignFilm';
+import { PackBuilder } from './components/PackBuilder';
+import { ReviewsAndFaq } from './components/ReviewsAndFaq';
 
 type SortOption = 'featured' | 'price-asc' | 'price-desc';
+const CART_STORAGE_KEY = 'pinotic_cart_v1';
+
+function loadSavedCart(): CartItem[] {
+  try {
+    const raw = localStorage.getItem(CART_STORAGE_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
+}
 
 export function App() {
   const { scrollYProgress } = useScroll();
@@ -40,7 +54,15 @@ export function App() {
     null
   );
   const [cartOpen, setCartOpen] = useState(false);
-  const [cartItems, setCartItems] = useState<CartItem[]>([]);
+  const [cartItems, setCartItems] = useState<CartItem[]>(loadSavedCart);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(cartItems));
+    } catch {
+      // Ignore storage quota errors
+    }
+  }, [cartItems]);
 
   const filteredProducts = useMemo(() => {
     let list = PRODUCTS.filter((p) => {
@@ -103,6 +125,11 @@ export function App() {
     if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
   };
 
+  const scrollToPackBuilder = () => {
+    const el = document.getElementById('pack-builder');
+    if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  };
+
   return (
     <MotionConfig reducedMotion="user">
       {/* GPU Scroll Progress Hairline */}
@@ -110,7 +137,7 @@ export function App() {
         style={{ scaleX: smoothProgress, transformOrigin: '0% 50%' }}
         className="fixed top-0 left-0 right-0 h-[2px] bg-[#B8A88A] z-50 pointer-events-none"
       />
-      <div className="min-h-screen flex flex-col bg-[#FAFAF8] text-[#141414]">
+      <div className="min-h-screen flex flex-col bg-[#FAF9F6] text-[#0E0E0D]">
         <Navbar
           activeCategory={activeCategory}
           onSelectCategory={(cat) => {
@@ -124,20 +151,23 @@ export function App() {
         />
 
         <main className="flex-1">
-          <Hero
+          <CampaignFilm
             onExplore={() => scrollToCollection('Tous')}
-            onSelectPacks={() => scrollToCollection('Packs')}
+            onSelectPacks={scrollToPackBuilder}
+            onQuickView={setQuickViewProduct}
           />
 
           <Showcase3D
             onQuickView={setQuickViewProduct}
-            onSelectPacks={() => scrollToCollection('Packs')}
+            onSelectPacks={scrollToPackBuilder}
           />
+
+          <PackBuilder onAddPack={handleAddToCart} />
 
           <LookbookParallax onQuickView={setQuickViewProduct} />
 
           {/* Pack Hiver Editorial Banner */}
-          <section className="border-b border-[#E4E4DF] bg-[#141414] text-[#FAFAF8]">
+          <section className="border-b border-[#E5E3DC] bg-[#0E0E0D] text-[#FAF9F6]">
             <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-5 flex flex-col sm:flex-row items-center justify-between gap-4">
               <div className="flex items-center gap-3 text-center sm:text-left">
                 <span className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-white/10">
@@ -156,7 +186,7 @@ export function App() {
                 whileTap={{ scale: 0.97 }}
                 type="button"
                 onClick={() => scrollToCollection('Packs')}
-                className="shrink-0 rounded-full bg-[#FAFAF8] text-[#141414] px-4 py-2 text-xs font-semibold hover:bg-white/90 transition-colors cursor-pointer"
+                className="shrink-0 rounded-full bg-[#FAF9F6] text-[#0E0E0D] px-4 py-2 text-xs font-semibold hover:bg-white/90 transition-colors cursor-pointer"
               >
                 Voir les Packs
               </motion.button>
@@ -169,29 +199,29 @@ export function App() {
             className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-12 sm:py-16"
           >
             {/* Collection Header */}
-            <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 pb-8 border-b border-[#E4E4DF]">
+            <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 pb-8 border-b border-[#E5E3DC]">
               <div>
-                <span className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#5E5E5A]">
+                <span className="text-[10px] font-semibold uppercase tracking-[0.22em] text-[#5C5B57]">
                   Collection PINOTIC
                 </span>
-                <h2 className="mt-1.5 font-display text-3xl sm:text-4xl font-extrabold tracking-[-0.03em] text-[#141414]">
+                <h2 className="mt-1.5 font-display text-3xl sm:text-4xl font-extrabold tracking-[-0.03em] text-[#0E0E0D]">
                   Vous pouvez aussi aimer
                 </h2>
               </div>
 
               {/* Sort + Count */}
               <div className="flex items-center gap-3">
-                <span className="text-xs text-[#5E5E5A]">
+                <span className="text-xs text-[#5C5B57] tabular-nums">
                   {filteredProducts.length} pièce
                   {filteredProducts.length > 1 ? 's' : ''}
                 </span>
                 <div className="relative inline-flex items-center">
-                  <ArrowUpDown className="w-3.5 h-3.5 text-[#5E5E5A] absolute left-3 pointer-events-none" />
+                  <ArrowUpDown className="w-3.5 h-3.5 text-[#5C5B57] absolute left-3 pointer-events-none" />
                   <select
                     value={sortBy}
                     onChange={(e) => setSortBy(e.target.value as SortOption)}
                     aria-label="Trier les produits"
-                    className="h-9 rounded-full border border-[#E4E4DF] bg-white pl-8 pr-4 text-xs font-medium text-[#141414] focus:outline-none focus:border-[#141414] cursor-pointer"
+                    className="h-9 rounded-full border border-[#E5E3DC] bg-white pl-8 pr-4 text-xs font-medium text-[#0E0E0D] focus:outline-none focus:border-[#0E0E0D] cursor-pointer"
                   >
                     <option value="featured">Mis en avant</option>
                     <option value="price-asc">Prix : croissant</option>
@@ -220,8 +250,8 @@ export function App() {
                       }}
                       className={`relative px-3.5 py-1.5 rounded-full text-xs font-medium transition-colors cursor-pointer ${
                         active
-                          ? 'text-[#FAFAF8]'
-                          : 'bg-[#F2F2EF] text-[#5E5E5A] hover:text-[#141414]'
+                          ? 'text-[#FAF9F6]'
+                          : 'bg-[#F2F1EC] text-[#5C5B57] hover:text-[#0E0E0D]'
                       }`}
                     >
                       {active && (
@@ -252,8 +282,8 @@ export function App() {
                       onClick={() => setCurrentPage(pg)}
                       className={`h-7 min-w-7 px-2 rounded-full font-medium transition-colors cursor-pointer ${
                         currentPage === pg
-                          ? 'bg-[#141414] text-[#FAFAF8]'
-                          : 'bg-[#F2F2EF] text-[#5E5E5A] hover:text-[#141414]'
+                          ? 'bg-[#0E0E0D] text-[#FAF9F6]'
+                          : 'bg-[#F2F1EC] text-[#5C5B57] hover:text-[#0E0E0D]'
                       }`}
                     >
                       {pg === 'all' ? 'Tout' : pg}
@@ -303,6 +333,8 @@ export function App() {
             )}
           </section>
         </main>
+
+        <ReviewsAndFaq />
 
         <TrustAndFooter />
 

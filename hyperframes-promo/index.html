@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>PINOTIC — Drop 04 Launch Film (HyperFrames 1080p)</title>
+    <style>
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      html,
+      body {
+        width: 1920px;
+        height: 1080px;
+        overflow: hidden;
+        background: #0e0e0d;
+        color: #faf9f6;
+        font-family: system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+      }
+      .stage {
+        position: relative;
+        width: 1920px;
+        height: 1080px;
+        background: radial-gradient(circle at 75% 45%, #1f1e1b 0%, #0e0e0d 65%);
+      }
+      .clip {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        padding: 120px 140px;
+        opacity: 0;
+      }
+      .kicker {
+        font-size: 22px;
+        font-weight: 700;
+        letter-spacing: 0.26em;
+        text-transform: uppercase;
+        color: #b8a88a;
+        margin-bottom: 28px;
+      }
+      .headline {
+        font-size: 118px;
+        font-weight: 800;
+        letter-spacing: -0.04em;
+        line-height: 0.98;
+        max-width: 1250px;
+      }
+      .headline em {
+        font-style: italic;
+        font-weight: 400;
+        color: #b8a88a;
+      }
+      .sub {
+        margin-top: 32px;
+        font-size: 32px;
+        color: rgba(250, 249, 246, 0.72);
+        max-width: 900px;
+        line-height: 1.45;
+      }
+    </style>
+  </head>
+  <body>
+    <div
+      id="root"
+      class="stage"
+      data-composition-id="pinotic-drop-04"
+      data-width="1920"
+      data-height="1080"
+      data-fps="30"
+      data-duration="12"
+    >
+      <section id="scene-1" class="clip" data-start="0" data-duration="4" data-track-index="0">
+        <div class="kicker">PINOTIC • MAISON CASABLANCA</div>
+        <h1 class="headline">Coupé Large.<br /><em>Conçu au Maroc.</em></h1>
+        <p class="sub">Streetwear oversize taillé dans un molleton lourd 480 GSM.</p>
+      </section>
+
+      <section id="scene-2" class="clip" data-start="4" data-duration="4" data-track-index="0">
+        <div class="kicker">OFFRE HIVER • ÉDITION LIMITÉE</div>
+        <h1 class="headline">2 Capuches.<br /><em>450 DH.</em></h1>
+        <p class="sub">Livraison gratuite 24–48h partout au Maroc.</p>
+      </section>
+
+      <section id="scene-3" class="clip" data-start="8" data-duration="4" data-track-index="0">
+        <div class="kicker">PAIEMENT À LA LIVRAISON</div>
+        <h1 class="headline">Tu Reçois.<br /><em>Tu Paies Après.</em></h1>
+        <p class="sub">Commandez sur PINOTIC • WhatsApp 06 21 96 31 72</p>
+      </section>
+    </div>
+
+    <script>
+      window.__timelines = window.__timelines || {};
+      const clips = [
+        { id: 'scene-1', start: 0, dur: 4 },
+        { id: 'scene-2', start: 4, dur: 4 },
+        { id: 'scene-3', start: 8, dur: 4 },
+      ];
+
+      window.__timelines['pinotic-drop-04'] = {
+        duration: 12,
+        seek(t) {
+          clips.forEach((c) => {
+            const el = document.getElementById(c.id);
+            if (!el) return;
+            const local = t - c.start;
+            if (local < 0 || local >= c.dur) {
+              el.style.opacity = '0';
+              return;
+            }
+            const fadeIn = Math.min(1, local / 0.45);
+            const fadeOut = Math.min(1, (c.dur - local) / 0.35);
+            el.style.opacity = String(Math.min(fadeIn, fadeOut));
+            const y = (1 - fadeIn) * 28;
+            el.style.transform = `translate3d(0, ${y}px, 0)`;
+          });
+        },
+      };
+      window.__timelines['pinotic-drop-04'].seek(0);
+    </script>
+  </body>
+</html>

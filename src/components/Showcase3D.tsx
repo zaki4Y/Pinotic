@@ -281,7 +281,7 @@ export function Showcase3D({ onQuickView, onSelectPacks }: Showcase3DProps) {
     <section
       onPointerMove={handleStageMove}
       onPointerLeave={handleStageLeave}
-      className="relative overflow-hidden border-b border-[#E4E4DF] bg-[#141414] text-[#FAFAF8] py-14 sm:py-20"
+      className="relative overflow-hidden border-b border-[#E5E3DC] bg-[#0E0E0D] text-[#FAF9F6] py-14 sm:py-20"
     >
       {/* Studio light backdrop */}
       <div
@@ -292,7 +292,7 @@ export function Showcase3D({ onQuickView, onSelectPacks }: Showcase3DProps) {
       <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
         {/* Left: Apparel Fit Studio Copy + Colorway Switcher + 3D Card */}
         <div className="lg:col-span-6 space-y-6 z-10">
-          <div className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-3.5 py-1.5 text-[11px] font-medium uppercase tracking-[0.16em] text-white/80">
+          <div className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-3.5 py-1.5 text-[11px] font-medium uppercase tracking-[0.16em] text-[#B8A88A]">
             <Shirt className="w-3.5 h-3.5" />
             Atelier Coupe 3D • Molleton 480 GSM
           </div>
@@ -381,10 +381,10 @@ export function Showcase3D({ onQuickView, onSelectPacks }: Showcase3DProps) {
           </div>
 
           <div className="flex flex-wrap items-center gap-3 pt-1">
-            <button
+              <button
               type="button"
               onClick={() => onQuickView(activeLook.product)}
-              className="rounded-full bg-[#FAFAF8] text-[#141414] px-5 py-2.5 text-xs font-semibold hover:bg-white/90 transition-colors cursor-pointer"
+              className="rounded-full bg-[#FAF9F6] text-[#0E0E0D] px-5 py-2.5 text-xs font-semibold hover:bg-white/90 transition-colors cursor-pointer"
             >
               Choisir ma taille ({activeLook.product.price} DH)
             </button>

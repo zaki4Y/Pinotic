@@ -122,22 +122,22 @@ export function CartDrawer({
             animate={{ x: 0 }}
             exit={{ x: '100%' }}
             transition={{ duration: 0.42, ease: EASE_DRAWER }}
-            className="relative z-10 w-full max-w-md bg-[#FAFAF8] h-full flex flex-col border-l border-[#E4E4DF] shadow-2xl"
+            className="relative z-10 w-full max-w-md bg-[#FAF9F6] h-full flex flex-col border-l border-[#E5E3DC] shadow-2xl"
           >
             {/* Header */}
-            <div className="px-6 py-5 border-b border-[#E4E4DF] flex items-center justify-between">
+            <div className="px-6 py-5 border-b border-[#E5E3DC] flex items-center justify-between">
               <div className="flex items-center gap-2.5">
                 {step === 'checkout' && (
                   <button
                     type="button"
                     onClick={() => setStep('cart')}
-                    className="h-8 w-8 rounded-full hover:bg-[#F2F2EF] flex items-center justify-center cursor-pointer"
+                    className="h-8 w-8 rounded-full hover:bg-[#F2F1EC] flex items-center justify-center cursor-pointer"
                     aria-label="Retour au panier"
                   >
                     <ArrowLeft className="w-4 h-4" />
                   </button>
                 )}
-                <h2 className="font-display text-lg font-bold tracking-tight text-[#141414]">
+                <h2 className="font-display text-lg font-bold tracking-tight text-[#0E0E0D]">
                   {step === 'cart' && 'Votre Panier'}
                   {step === 'checkout' && 'Paiement à la livraison'}
                   {step === 'success' && 'Commande Confirmée'}
@@ -412,7 +412,7 @@ export function CartDrawer({
                     whileTap={{ scale: 0.98 }}
                     type="button"
                     onClick={() => setStep('checkout')}
-                    className="w-full h-12 rounded-full bg-[#141414] text-[#FAFAF8] text-sm font-semibold hover:bg-[#2A2A28] transition-colors cursor-pointer"
+                    className="w-full h-12 rounded-full bg-[#0E0E0D] text-[#FAF9F6] text-sm font-semibold hover:bg-[#262624] transition-colors cursor-pointer"
                   >
                     Commander (Paiement à la livraison)
                   </motion.button>
@@ -421,7 +421,7 @@ export function CartDrawer({
                     whileTap={{ scale: 0.98 }}
                     type="submit"
                     form="cod-checkout-form"
-                    className="w-full h-12 rounded-full bg-[#141414] text-[#FAFAF8] text-sm font-semibold hover:bg-[#2A2A28] transition-colors cursor-pointer"
+                    className="w-full h-12 rounded-full bg-[#0E0E0D] text-[#FAF9F6] text-sm font-semibold hover:bg-[#262624] transition-colors cursor-pointer"
                   >
                     Confirmer la commande — {total} DH
                   </motion.button>
