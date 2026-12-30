@@ -59,9 +59,8 @@
 
 ### Content / Business
 
-- [ ] **Tsawer 7a9i9iyin l 6 produits** li baqyin: `Jogging Baggy` (daba hero-editorial), `T-shirt Boxy Washed` (daba sweat-ecru), `Pack Full Fit` (hero-editorial), `Capuche Zippée Archive` (veste-polaire), `Sweat Forest` (hoodie-vert), `Capuche Archive` (hoodie-gris) — 12 produit b 6 tsawer ghir daba
-  - [x] 4/6 tsawer AI jdad m9addin: `jogging-baggy.webp`, `pack-full-fit.webp`, `hoodie-casa-studio.webp`, `sweat-forest.webp` (ghost-mannequin, fond neutre #F0F0EF, 864×1152 WebP)
-  - [ ] Baqi `T-shirt Boxy Washed` (tsawra AI li tgenerat fiha hanger + label brand khar → ma tzadetch, khass t3awed) w `Capuche Zippée Archive` (baqi `veste-polaire.webp` — hoodie zippé ma tgenerach)
+- [x] **Tsawer 7a9i9iyin l 6 produits** li baqyin: `Jogging Baggy` (daba hero-editorial), `T-shirt Boxy Washed` (daba sweat-ecru), `Pack Full Fit` (hero-editorial), `Capuche Zippée Archive` (veste-polaire), `Sweat Forest` (hoodie-vert), `Capuche Archive` (hoodie-gris) — 12 produit b 6 tsawer ghir daba
+  - [x] 6/6 tsawer AI jdad m9addin: `jogging-baggy.webp`, `pack-full-fit.webp`, `hoodie-casa-studio.webp`, `sweat-forest.webp`, `tshirt-boxy-washed.webp`, `hoodie-zip-noir.webp` (ghost-mannequin, fond neutre #F0F0EF, 864×1152 WebP)
 - [ ] **Categories fihom 1 produit**: `Joggings` (1) w `T-shirts` (1) — zid produits wla 9llel categories
 - [ ] **Pages légales** ma kaynin 3amaran: Mentions légales, CGV, Politique de confidentialité, Politique de retour/remboursement + liens f footer (khass l COD Maroc + ads Meta/TikTok)
 - [ ] **Avis / claims**: "Avis Clients Vérifiés • 4.9/5 • +400 commandes" hardcodé b 3 témoignages — ila machi preuves 7a9i9iyin, bddelhom b témoignages wla avis réels (w la tzidch aggregateRating schema ila machi réels)

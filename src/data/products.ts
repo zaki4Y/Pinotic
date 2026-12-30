@@ -186,7 +186,7 @@ export const PRODUCTS: Product[] = [
     subtitle: 'Col montant 3 cm • 300 GSM',
     category: 'T-shirts',
     price: 170,
-    image: '/images/sweat-ecru.webp',
+    image: '/images/tshirt-boxy-washed.webp',
     fit: 'Boxy Oversize',
     gsm: '300 GSM',
     swatches: [
@@ -260,7 +260,7 @@ export const PRODUCTS: Product[] = [
     subtitle: 'Double zip métal • Heavyweight',
     category: 'Vestes',
     price: 320,
-    image: '/images/veste-polaire.webp',
+    image: '/images/hoodie-zip-noir.webp',
     fit: 'Boxy Zip',
     gsm: '480 GSM',
     swatches: [{ name: 'Noir Profond', hex: '#141414' }],
