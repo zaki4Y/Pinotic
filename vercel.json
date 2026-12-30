@@ -1,4 +1,26 @@
 {
+  "rewrites": [
+    {
+      "source": "/produits/:id",
+      "destination": "/produits/:id/index.html"
+    },
+    {
+      "source": "/mentions-legales",
+      "destination": "/mentions-legales/index.html"
+    },
+    {
+      "source": "/cgv",
+      "destination": "/cgv/index.html"
+    },
+    {
+      "source": "/confidentialite",
+      "destination": "/confidentialite/index.html"
+    },
+    {
+      "source": "/retours",
+      "destination": "/retours/index.html"
+    }
+  ],
   "headers": [
     {
       "source": "/(.*)",

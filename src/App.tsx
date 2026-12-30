@@ -22,22 +22,60 @@ import {
 } from './data/products';
 import { Navbar } from './components/Navbar';
 import { ProductCard } from './components/ProductCard';
-import { ProductModal } from './components/ProductModal';
-import { CartDrawer, CartItem } from './components/CartDrawer';
 import { TrustAndFooter } from './components/LookbookMarquee';
 import { LookbookParallax } from './components/LookbookParallax';
 import { CampaignFilm } from './components/CampaignFilm';
 import { PackBuilder } from './components/PackBuilder';
 import { ReviewsAndFaq } from './components/ReviewsAndFaq';
-import { WHATSAPP_URL } from './config';
+import { LegalPage } from './components/LegalPage';
+import type { CartItem } from './components/CartDrawer';
+import { SITE_URL, WHATSAPP_URL } from './config';
+import { LEGAL_DOCS } from './legal';
 import { motionScrollBehavior } from './lib/motion';
 
 const Showcase3D = lazy(() =>
   import('./components/Showcase3D').then((m) => ({ default: m.Showcase3D }))
 );
+const ProductModal = lazy(() =>
+  import('./components/ProductModal').then((m) => ({
+    default: m.ProductModal,
+  }))
+);
+const CartDrawer = lazy(() =>
+  import('./components/CartDrawer').then((m) => ({ default: m.CartDrawer }))
+);
 
 type SortOption = 'featured' | 'price-asc' | 'price-desc';
 const CART_STORAGE_KEY = 'pinotic_cart_v1';
+const HOME_TITLE = 'PINOTIC — Streetwear Oversize & Coupé Large | Maroc';
+const HOME_DESCRIPTION =
+  'PINOTIC : Streetwear oversize conçu au Maroc en molleton lourd 480 GSM. Paiement à la livraison (COD) et expédition rapide 24–48h partout au Maroc.';
+
+type Route =
+  | { kind: 'home' }
+  | { kind: 'product'; id: string }
+  | { kind: 'legal'; slug: string };
+
+function parseRoute(pathname: string): Route {
+  const path = pathname.replace(/\/+$/, '') || '/';
+  const productMatch = /^\/produits\/([^/]+)$/.exec(path);
+  if (productMatch) {
+    const id = decodeURIComponent(productMatch[1]);
+    return PRODUCTS.some((p) => p.id === id)
+      ? { kind: 'product', id }
+      : { kind: 'home' };
+  }
+  const legalMatch = /^\/([^/]+)$/.exec(path);
+  if (legalMatch && LEGAL_DOCS.some((doc) => doc.slug === legalMatch[1])) {
+    return { kind: 'legal', slug: legalMatch[1] };
+  }
+  return { kind: 'home' };
+}
+
+function productFromRoute(route: Route): Product | null {
+  if (route.kind !== 'product') return null;
+  return PRODUCTS.find((p) => p.id === route.id) ?? null;
+}
 
 type StoredCartItem = {
   size?: Size;
@@ -95,14 +133,65 @@ export function App() {
   const [sortBy, setSortBy] = useState<SortOption>('featured');
   const [searchQuery, setSearchQuery] = useState('');
   const [currentPage, setCurrentPage] = useState<number | 'all'>('all');
-  const [quickViewProduct, setQuickViewProduct] = useState<Product | null>(
-    null
+  const [route, setRoute] = useState<Route>(() =>
+    parseRoute(window.location.pathname)
   );
+  const [quickViewProduct, setQuickViewProduct] = useState<Product | null>(
+    () => productFromRoute(parseRoute(window.location.pathname))
+  );
+  const [modalLoaded, setModalLoaded] = useState(
+    () => parseRoute(window.location.pathname).kind === 'product'
+  );
+  const [drawerLoaded, setDrawerLoaded] = useState(false);
   const [cartOpen, setCartOpen] = useState(false);
   const [cartItems, setCartItems] = useState<CartItem[]>(loadSavedCart);
   const [toastMsg, setToastMsg] = useState<string | null>(null);
   const [show3D, setShow3D] = useState(false);
   const showcaseRef = useRef<HTMLDivElement>(null);
+
+  // Keep the quick-view modal in sync with browser back/forward navigation.
+  useEffect(() => {
+    const onPopState = () => {
+      const next = parseRoute(window.location.pathname);
+      setRoute(next);
+      setQuickViewProduct(productFromRoute(next));
+    };
+    window.addEventListener('popstate', onPopState);
+    return () => window.removeEventListener('popstate', onPopState);
+  }, []);
+
+  // Keep the tab title and meta description in sync when navigating between
+  // the home page and a product URL on the client side.
+  useEffect(() => {
+    if (route.kind === 'legal') return;
+    const meta = document.querySelector<HTMLMetaElement>(
+      'meta[name="description"]'
+    );
+    const canonical = document.querySelector<HTMLLinkElement>(
+      'link[rel="canonical"]'
+    );
+    if (route.kind === 'product') {
+      const product = PRODUCTS.find((p) => p.id === route.id);
+      if (!product) return;
+      document.title = `${product.name} — PINOTIC`;
+      if (meta) {
+        meta.content = `${product.description} Paiement à la livraison, expédition 24–48h au Maroc.`;
+      }
+      if (canonical) canonical.href = `${SITE_URL}/produits/${product.id}`;
+    } else {
+      document.title = HOME_TITLE;
+      if (meta) meta.content = HOME_DESCRIPTION;
+      if (canonical) canonical.href = `${SITE_URL}/`;
+    }
+  }, [route]);
+
+  useEffect(() => {
+    if (quickViewProduct) setModalLoaded(true);
+  }, [quickViewProduct]);
+
+  useEffect(() => {
+    if (cartOpen) setDrawerLoaded(true);
+  }, [cartOpen]);
 
   useEffect(() => {
     try {
@@ -206,6 +295,29 @@ export function App() {
     if (el) el.scrollIntoView({ behavior: motionScrollBehavior(), block: 'start' });
   };
 
+  const openQuickView = (product: Product) => {
+    setModalLoaded(true);
+    setQuickViewProduct(product);
+    const path = `/produits/${product.id}`;
+    if (window.location.pathname !== path) {
+      window.history.pushState({}, '', path);
+    }
+    setRoute({ kind: 'product', id: product.id });
+  };
+
+  const closeQuickView = () => {
+    setQuickViewProduct(null);
+    if (window.location.pathname.startsWith('/produits/')) {
+      window.history.replaceState({}, '', '/');
+      setRoute({ kind: 'home' });
+    }
+  };
+
+  if (route.kind === 'legal') {
+    const doc = LEGAL_DOCS.find((item) => item.slug === route.slug);
+    if (doc) return <LegalPage doc={doc} />;
+  }
+
   return (
     <MotionConfig reducedMotion="user">
       {/* GPU Scroll Progress Hairline */}
@@ -230,7 +342,7 @@ export function App() {
           <CampaignFilm
             onExplore={() => scrollToCollection('Tous')}
             onSelectPacks={scrollToPackBuilder}
-            onQuickView={setQuickViewProduct}
+            onQuickView={openQuickView}
           />
 
           <div ref={showcaseRef} className="min-h-[520px] bg-[#0E0E0D]">
@@ -243,7 +355,7 @@ export function App() {
                 }
               >
                 <Showcase3D
-                  onQuickView={setQuickViewProduct}
+                  onQuickView={openQuickView}
                   onSelectPacks={scrollToPackBuilder}
                 />
               </Suspense>
@@ -252,7 +364,7 @@ export function App() {
 
           <PackBuilder onAddPack={handleAddToCart} />
 
-          <LookbookParallax onQuickView={setQuickViewProduct} />
+          <LookbookParallax onQuickView={openQuickView} />
 
           {/* Pack Hiver Editorial Banner */}
           <section className="border-b border-[#E5E3DC] bg-[#0E0E0D] text-[#FAF9F6]">
@@ -412,7 +524,7 @@ export function App() {
                     <ProductCard
                       key={product.id}
                       product={product}
-                      onQuickView={setQuickViewProduct}
+                      onQuickView={openQuickView}
                       onAddToCart={handleAddToCart}
                     />
                   ))}
@@ -426,20 +538,28 @@ export function App() {
 
         <TrustAndFooter onSelectCategory={(cat) => scrollToCollection(cat)} />
 
-        <ProductModal
-          product={quickViewProduct}
-          onClose={() => setQuickViewProduct(null)}
-          onAddToCart={handleAddToCart}
-        />
+        {modalLoaded && (
+          <Suspense fallback={null}>
+            <ProductModal
+              product={quickViewProduct}
+              onClose={closeQuickView}
+              onAddToCart={handleAddToCart}
+            />
+          </Suspense>
+        )}
 
-        <CartDrawer
-          open={cartOpen}
-          onClose={() => setCartOpen(false)}
-          items={cartItems}
-          onUpdateQty={handleUpdateQty}
-          onRemoveItem={handleRemoveItem}
-          onClearCart={() => setCartItems([])}
-        />
+        {drawerLoaded && (
+          <Suspense fallback={null}>
+            <CartDrawer
+              open={cartOpen}
+              onClose={() => setCartOpen(false)}
+              items={cartItems}
+              onUpdateQty={handleUpdateQty}
+              onRemoveItem={handleRemoveItem}
+              onClearCart={() => setCartItems([])}
+            />
+          </Suspense>
+        )}
 
         {/* Luxury Add-to-Cart Toast */}
         <AnimatePresence>

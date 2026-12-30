@@ -14,6 +14,7 @@ import { MOROCCAN_CITIES, Product, Size } from '../data/products';
 import {
   FREE_SHIPPING_THRESHOLD,
   SHIPPING_FEE,
+  WHATSAPP_DISPLAY,
   WHATSAPP_NUMBER,
 } from '../config';
 import { useDialogFocus } from '../hooks/useDialogFocus';
@@ -216,7 +217,7 @@ export function CartDrawer({
                         onClick={() => onClearCart()}
                         className="w-full rounded-full bg-[#141414] px-6 py-3 text-xs font-semibold text-white hover:bg-[#2A2A28] transition-colors text-center"
                       >
-                        Envoyer sur WhatsApp (06 21 96 31 72)
+                        Envoyer sur WhatsApp ({WHATSAPP_DISPLAY})
                       </a>
                     )}
                     <button

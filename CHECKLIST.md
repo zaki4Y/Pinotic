@@ -4,14 +4,14 @@
 
 ## SEO
 
-- [x] `public/robots.txt` + `public/sitemap.xml` (b `https://pinotic.vercel.app` — bdlo ila 3ndek domaine khass)
+- [x] `scripts/prerender.mjs` kaygeneri `dist/robots.txt` + `dist/sitemap.xml` (kolla produits + pages légales) men `SITE_URL` f `src/config.ts`
 - [x] Favicon `public/favicon.svg` + `public/site.webmanifest`
 - [x] `index.html`: canonical, `og:url`, `og:site_name`, `og:locale`, `og:image` absolute + dimensions + alt
 - [x] `index.html`: Twitter cards (`twitter:title/description/image`)
 - [x] `index.html`: JSON-LD `Organization`/`LocalBusiness`, `WebSite`, `ItemList` + `Product`/`Offer`, `FAQPage`
 - [x] Preload hero image (`fetchpriority="high"`)
-- [ ] Bddel `https://pinotic.vercel.app` b domaine l-7a9i9i ila kan (index.html, robots.txt, sitemap.xml, `src/config.ts`)
-- [ ] Product pages b URLs khass bihom (wla prerender/SSG) — long terme
+- [ ] Bddel `https://pinotic.vercel.app` b domaine l-7a9i9i ila kan: ghir `SITE_URL` f `src/config.ts` + `npm run build` (prerender kaybddel `index.html` w kaygeneri robots/sitemap)
+- [x] Product pages b URLs khass bihom: 12 pages `/produits/:id` + 4 pages légales pré-rendues (title/meta/canonical/OG/Twitter/JSON-LD `Product`/`WebPage` + preload image), sitemap 17 URLs, `vercel.json` rewrites, client routing + popstate
 - [ ] Zid Site f Google Search Console + Vercel Analytics (optionnel)
 
 ## Performance
@@ -48,10 +48,10 @@
 
 ## BACKLOG — baqi long terme (ma tensahomch)
 
-1. **Domaine / URL l-7a9i9i**: `https://pinotic.vercel.app` mazal placeholder. Ila 3ndek domaine khass, bdlo f 4 blayes: `src/config.ts` (`SITE_URL`), `index.html` (canonical + og:url + og:image + twitter:image), `public/robots.txt`, `public/sitemap.xml`. (JSON-LD f `index.html` 7ta howa fih had URL.)
-2. **Product pages / prerender**: daba site SPA b page wa7da (`/`) — les produits ma 3ndhomch URLs khass bihom bach Google y-indexihom wa7ed b wa7ed. Khass routes (wla SSG/prerender b Vite + react-snap wla migration l framework SSR) + `Product` schema per page + sitemap entries per product.
-3. **Manual QA**: test keyboard (Tab/Shift+Tab/Escape f modal, panier, mobile menu), test screen reader, w test 3la tel 7a9i9i (iOS Safari + Android Chrome). Zid 3liha `npm run build` + `npm run preview` + Rich Results Test 3la JSON-LD.
-4. **Search Console / Analytics**: zid site f Google Search Console (submit sitemap.xml) w Vercel Analytics (optionnel).
+1. **Domaine / URL l-7a9i9i**: `https://pinotic.vercel.app` mazal placeholder. Ila 3ndek domaine khass, bddel ghir `SITE_URL` f `src/config.ts` w dir `npm run build`: `scripts/prerender.mjs` kaybddel URLs f `index.html` (canonical, OG, JSON-LD) w kaygeneri `dist/robots.txt` + `dist/sitemap.xml`.
+2. **Contenu légal l-7a9i9i**: 3mmar `LEGAL_BUSINESS` f `src/legal.ts` (forme juridique, siège, ICE, RC, e-mail, responsable de publication, adresse de retour) — les pages kaysta3mlo automatiquement `WHATSAPP_DISPLAY`, `FREE_SHIPPING_THRESHOLD` w `SHIPPING_FEE` men `src/config.ts`.
+3. **Manual QA**: test keyboard (Tab/Shift+Tab/Escape f modal, panier, mobile menu), test screen reader, w test 3la tel 7a9i9i (iOS Safari + Android Chrome). Zid 3liha Rich Results Test 3la JSON-LD + test rewrites mén Vercel deploy.
+4. **Search Console / Analytics**: zid site f Google Search Console (submit `sitemap.xml`) w Vercel Analytics (optionnel).
 
 ---
 
@@ -62,8 +62,9 @@
 - [x] **Tsawer 7a9i9iyin l 6 produits** li baqyin: `Jogging Baggy` (daba hero-editorial), `T-shirt Boxy Washed` (daba sweat-ecru), `Pack Full Fit` (hero-editorial), `Capuche Zippée Archive` (veste-polaire), `Sweat Forest` (hoodie-vert), `Capuche Archive` (hoodie-gris) — 12 produit b 6 tsawer ghir daba
   - [x] 6/6 tsawer AI jdad m9addin: `jogging-baggy.webp`, `pack-full-fit.webp`, `hoodie-casa-studio.webp`, `sweat-forest.webp`, `tshirt-boxy-washed.webp`, `hoodie-zip-noir.webp` (ghost-mannequin, fond neutre #F0F0EF, 864×1152 WebP)
 - [ ] **Categories fihom 1 produit**: `Joggings` (1) w `T-shirts` (1) — zid produits wla 9llel categories
-- [ ] **Pages légales** ma kaynin 3amaran: Mentions légales, CGV, Politique de confidentialité, Politique de retour/remboursement + liens f footer (khass l COD Maroc + ads Meta/TikTok)
-- [ ] **Avis / claims**: "Avis Clients Vérifiés • 4.9/5 • +400 commandes" hardcodé b 3 témoignages — ila machi preuves 7a9i9iyin, bddelhom b témoignages wla avis réels (w la tzidch aggregateRating schema ila machi réels)
+- [x] **Pages légales**: Mentions légales, CGV, Politique de confidentialité, Politique de retours & remboursements — `/mentions-legales`, `/cgv`, `/confidentialite`, `/retours`, liens f footer + prerender meta/JSON-LD
+  - [ ] 3mmar `LEGAL_BUSINESS` f `src/legal.ts` (ICE, RC, adresse, e-mail, responsable, adresse de retour) — baqi placeholders 7ta t3ti l-infos l-7a9i9iyin
+- [x] **Avis / claims**: t7ayed "Avis Vérifiés • 4.9/5 • +400 commandes" w 3 témoignages hardcodés → "Nos engagements" 7a9i9iyin (COD, 24–48h, échange 7 jours) bla aggregateRating schema; n9der nraj3o avis réels mora ma t3ti témoignages m3a consentement
 - [ ] **Analytics / Pixel**: Vercel Analytics, Meta Pixel, TikTok Pixel... ila ghadi tdir ads
 - [ ] **Domaine + Search Console** (chouf BACKLOG 1 w 4 fo9)
 
@@ -77,8 +78,10 @@
 - [x] **README.md** mktub kamel + **`tsconfig.tsbuildinfo`** t7ayed men git w `*.tsbuildinfo` tzad f `.gitignore`
 - [x] **Focus-visible consistent**: global `:focus-visible` ring f `src/index.css` (champagne l buttons/links, ink l inputs)
 - [ ] **Stock / rupture**: ma kaynch état "rupture de stock" — kol size dima disponible (optionnel)
+- [x] **Routing produit**: quick-view → `/produits/:id` (pushState), close → `/`, back/forward kayqalleb modal, title/meta/canonical kaytbddlo client-side; direct URL kayfta7 modal (testé preview Playwright)
 
 ### Performance (optionnel)
 
-- [ ] Split lazy l `ProductModal` / `CartDrawer` bach y9der y9ll l main chunk (daba 345 KB / 104 KB gzip)
-- [ ] Verif console f prod mora deploy (CSP + JSON-LD + fonts self-host) — `npm run preview` w Rich Results Test
+- [x] Split lazy l `ProductModal` (7.5 KB) / `CartDrawer` (12.1 KB) — main chunk daba 342 KB / 105 KB gzip; `Showcase3D` + `three-vendor` baqi lazy
+- [x] Vérif build + `npm run preview` b Playwright: routes produits/légales, panier, Escape, back/forward, 0 console errors f home (preview fallback only: preload warning f `/cgv`, l prerender kay7ayedha f prod)
+- [ ] Verif console f prod mora deploy (CSP + JSON-LD + fonts self-host) — Rich Results Test 3la pages produits/légales

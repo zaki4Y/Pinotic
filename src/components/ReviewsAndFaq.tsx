@@ -1,29 +1,30 @@
 ﻿import { useState } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
-import { Star, Plus, Minus, CheckCircle2 } from 'lucide-react';
-import { WHATSAPP_DISPLAY, WHATSAPP_URL } from '../config';
+import { Plus, Minus, Banknote, Truck, RefreshCw } from 'lucide-react';
+import {
+  FREE_SHIPPING_THRESHOLD,
+  SHIPPING_FEE,
+  WHATSAPP_DISPLAY,
+  WHATSAPP_URL,
+} from '../config';
 
-const REVIEWS = [
+// Honest service commitments shown in place of unverified customer reviews.
+// Replace with real customer testimonials (with their consent) when available.
+const PROMISES = [
   {
-    name: 'Amine E.',
-    city: 'Casablanca',
-    item: 'Capuche Oversize Noir (L)',
-    quote:
-      'Qualité incroyable du molleton 480 GSM. La coupe boxy tombe exactement comme sur les photos, livraison reçue en 24h.',
+    icon: Banknote,
+    title: 'Paiement à la réception',
+    desc: 'Vous réglez en espèces directement au livreur, après réception et vérification de votre colis. Aucune carte bancaire n’est demandée.',
   },
   {
-    name: 'Saad B.',
-    city: 'Rabat',
-    item: 'Pack Duo 2 Capuches (M)',
-    quote:
-      'Le pack à 450 DH est imbattable. J’ai payé en espèces au livreur après avoir vérifié mon colis, service ultra pro.',
+    icon: Truck,
+    title: 'Livraison 24–48h partout au Maroc',
+    desc: `Commande préparée sous 24h depuis Casablanca. Livraison offerte dès ${FREE_SHIPPING_THRESHOLD} DH d’achat, sinon ${SHIPPING_FEE} DH.`,
   },
   {
-    name: 'Youssef M.',
-    city: 'Marrakech',
-    item: 'Veste Polaire Sherpa (XL)',
-    quote:
-      'Chaude, épaisse et finitions très propres. C’est ma troisième commande chez PINOTIC et la coupe reste toujours parfaite.',
+    icon: RefreshCw,
+    title: 'Échange sous 7 jours',
+    desc: 'Une taille ou un coloris qui ne convient pas ? Contactez-nous sur WhatsApp dans les 7 jours après réception pour organiser un échange.',
   },
 ];
 
@@ -42,7 +43,7 @@ const FAQS = [
   },
   {
     q: 'Puis-je échanger si la taille ne me convient pas ?',
-    a: 'Oui, vous disposez de 7 jours après réception pour demander un échange de taille ou de couleur via notre service client WhatsApp (06 21 96 31 72).',
+    a: `Oui, vous disposez de 7 jours après réception pour demander un échange de taille ou de couleur via notre service client WhatsApp (${WHATSAPP_DISPLAY}).`,
   },
 ];
 
@@ -52,61 +53,40 @@ export function ReviewsAndFaq() {
   return (
     <section className="border-t border-[#E5E3DC] bg-[#FAF9F6] py-14 sm:py-20">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 space-y-16">
-        {/* Verified Reviews */}
+        {/* Service commitments */}
         <div>
-          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
-            <div>
-              <span className="text-[10px] font-semibold uppercase tracking-[0.22em] text-[#5C5B57]">
-                Avis Vérifiés • Maroc
+          <div className="mb-8">
+            <span className="text-[10px] font-semibold uppercase tracking-[0.22em] text-[#5C5B57]">
+              Service client • Maroc
+            </span>
+            <h2 className="mt-1.5 font-display text-2xl sm:text-3xl font-extrabold tracking-[-0.03em] text-[#0E0E0D]">
+              Nos engagements{' '}
+              <span className="font-serif-editorial italic font-normal text-[#5C5B57]">
+                avant, pendant et après.
               </span>
-              <h2 className="mt-1.5 font-display text-2xl sm:text-3xl font-extrabold tracking-[-0.03em] text-[#0E0E0D]">
-                Ils portent{' '}
-                <span className="font-serif-editorial italic font-normal text-[#5C5B57]">
-                  PINOTIC.
-                </span>
-              </h2>
-            </div>
-            <div className="inline-flex items-center gap-2 text-xs font-semibold text-[#0E0E0D]">
-              <div className="flex text-[#B8A88A]">
-                {[...Array(5)].map((_, i) => (
-                  <Star key={i} className="w-3.5 h-3.5 fill-current" />
-                ))}
-              </div>
-              <span className="tabular-nums">4.9 / 5 • +400 commandes</span>
-            </div>
+            </h2>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
-            {REVIEWS.map((rev) => (
-              <div
-                key={rev.name}
-                className="rounded-2xl border border-[#E5E3DC] bg-white p-5 flex flex-col justify-between gap-4"
-              >
-                <div className="space-y-3">
-                  <div className="flex items-center justify-between">
-                    <div className="flex text-[#B8A88A]">
-                      {[...Array(5)].map((_, i) => (
-                        <Star key={i} className="w-3.5 h-3.5 fill-current" />
-                      ))}
-                    </div>
-                    <span className="inline-flex items-center gap-1 text-[10px] font-medium text-[#5C5B57]">
-                      <CheckCircle2 className="w-3 h-3 text-[#0E0E0D]" />
-                      Achat vérifié
-                    </span>
-                  </div>
-                  <p className="text-xs sm:text-sm text-[#0E0E0D] leading-relaxed">
-                    « {rev.quote} »
+            {PROMISES.map((item) => {
+              const Icon = item.icon;
+              return (
+                <div
+                  key={item.title}
+                  className="rounded-2xl border border-[#E5E3DC] bg-white p-5 flex flex-col gap-3"
+                >
+                  <span className="h-9 w-9 rounded-full bg-[#0E0E0D] text-[#FAF9F6] flex items-center justify-center">
+                    <Icon className="w-4 h-4" />
+                  </span>
+                  <h3 className="text-sm font-bold text-[#0E0E0D]">
+                    {item.title}
+                  </h3>
+                  <p className="text-xs sm:text-sm text-[#5C5B57] leading-relaxed">
+                    {item.desc}
                   </p>
                 </div>
-
-                <div className="pt-3 border-t border-[#E5E3DC] flex items-center justify-between text-[11px]">
-                  <span className="font-semibold text-[#0E0E0D]">
-                    {rev.name} • {rev.city}
-                  </span>
-                  <span className="text-[#6E6D66]">{rev.item}</span>
-                </div>
-              </div>
-            ))}
+              );
+            })}
           </div>
         </div>
 

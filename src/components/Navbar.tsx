@@ -2,7 +2,7 @@
 import { motion, AnimatePresence } from 'motion/react';
 import { ShoppingBag, Search, Menu, X } from 'lucide-react';
 import { Category } from '../data/products';
-import { WHATSAPP_URL } from '../config';
+import { WHATSAPP_DISPLAY, WHATSAPP_URL } from '../config';
 import { motionScrollBehavior } from '../lib/motion';
 import { useDialogFocus } from '../hooks/useDialogFocus';
 import { useBodyScrollLock } from '../hooks/useBodyScrollLock';
@@ -317,7 +317,7 @@ export function Navbar({
                   rel="noopener noreferrer"
                   className="block underline underline-offset-4 text-[#0E0E0D]"
                 >
-                  WhatsApp : 06 21 96 31 72
+                  WhatsApp : {WHATSAPP_DISPLAY}
                 </a>
               </div>
             </motion.aside>

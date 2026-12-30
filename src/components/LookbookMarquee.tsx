@@ -1,7 +1,8 @@
 import { motion } from 'motion/react';
 import { ShieldCheck, Truck, Layers, MapPin } from 'lucide-react';
-import { WHATSAPP_URL } from '../config';
+import { WHATSAPP_DISPLAY, WHATSAPP_URL } from '../config';
 import { Category } from '../data/products';
+import { LEGAL_DOCS } from '../legal';
 
 const FOOTER_COLLECTIONS: { label: string; category: Category }[] = [
   { label: 'Capuches Oversize', category: 'Capuches' },
@@ -131,15 +132,33 @@ export function TrustAndFooter({ onSelectCategory }: TrustAndFooterProps) {
                   rel="noopener noreferrer"
                   className="inline-flex items-center gap-1.5 text-white underline underline-offset-4 hover:text-white/80 transition-colors"
                 >
-                  WhatsApp Commandes : 06 21 96 31 72
+                  WhatsApp Commandes : {WHATSAPP_DISPLAY}
                 </a>
               </p>
             </div>
           </div>
 
-          <div className="pt-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-[11px] text-white/50">
-            <span>© {new Date().getFullYear()} PINOTIC. Tous droits réservés.</span>
-            <span>Coupé Large • Conçu au Maroc</span>
+          <div className="pt-6 flex flex-col gap-4 text-[11px] text-white/50">
+            <nav
+              aria-label="Informations légales"
+              className="flex flex-wrap items-center justify-center sm:justify-start gap-x-5 gap-y-2"
+            >
+              {LEGAL_DOCS.map((doc) => (
+                <a
+                  key={doc.slug}
+                  href={`/${doc.slug}`}
+                  className="underline-offset-4 hover:text-white hover:underline transition-colors"
+                >
+                  {doc.navLabel}
+                </a>
+              ))}
+            </nav>
+            <div className="flex flex-col sm:flex-row items-center justify-between gap-3">
+              <span>
+                © {new Date().getFullYear()} PINOTIC. Tous droits réservés.
+              </span>
+              <span>Coupé Large • Conçu au Maroc</span>
+            </div>
           </div>
         </div>
       </footer>
