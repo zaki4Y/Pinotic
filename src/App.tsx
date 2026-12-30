@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { lazy, Suspense, useEffect, useMemo, useState } from 'react';
 import {
   MotionConfig,
   motion,
@@ -6,7 +6,13 @@ import {
   useScroll,
   useSpring,
 } from 'motion/react';
-import { SlidersHorizontal, ArrowUpDown, Sparkles } from 'lucide-react';
+import {
+  SlidersHorizontal,
+  ArrowUpDown,
+  Sparkles,
+  Check,
+  MessageCircle,
+} from 'lucide-react';
 import {
   CATEGORIES,
   Category,
@@ -19,11 +25,14 @@ import { ProductCard } from './components/ProductCard';
 import { ProductModal } from './components/ProductModal';
 import { CartDrawer, CartItem } from './components/CartDrawer';
 import { TrustAndFooter } from './components/LookbookMarquee';
-import { Showcase3D } from './components/Showcase3D';
 import { LookbookParallax } from './components/LookbookParallax';
 import { CampaignFilm } from './components/CampaignFilm';
 import { PackBuilder } from './components/PackBuilder';
 import { ReviewsAndFaq } from './components/ReviewsAndFaq';
+
+const Showcase3D = lazy(() =>
+  import('./components/Showcase3D').then((m) => ({ default: m.Showcase3D }))
+);
 
 type SortOption = 'featured' | 'price-asc' | 'price-desc';
 const CART_STORAGE_KEY = 'pinotic_cart_v1';
@@ -55,6 +64,7 @@ export function App() {
   );
   const [cartOpen, setCartOpen] = useState(false);
   const [cartItems, setCartItems] = useState<CartItem[]>(loadSavedCart);
+  const [toastMsg, setToastMsg] = useState<string | null>(null);
 
   useEffect(() => {
     try {
@@ -101,7 +111,14 @@ export function App() {
       }
       return [...prev, { key, product, size, color, quantity: 1 }];
     });
+    setToastMsg(`${product.name} (${size}) ajouté au panier`);
   };
+
+  useEffect(() => {
+    if (!toastMsg) return;
+    const t = setTimeout(() => setToastMsg(null), 3200);
+    return () => clearTimeout(t);
+  }, [toastMsg]);
 
   const handleUpdateQty = (key: string, delta: number) => {
     setCartItems((prev) =>
@@ -157,10 +174,18 @@ export function App() {
             onQuickView={setQuickViewProduct}
           />
 
-          <Showcase3D
-            onQuickView={setQuickViewProduct}
-            onSelectPacks={scrollToPackBuilder}
-          />
+          <Suspense
+            fallback={
+              <div className="h-[460px] bg-[#0E0E0D] border-b border-[#E5E3DC] flex items-center justify-center text-xs uppercase tracking-[0.2em] text-white/40">
+                Chargement Studio 3D...
+              </div>
+            }
+          >
+            <Showcase3D
+              onQuickView={setQuickViewProduct}
+              onSelectPacks={scrollToPackBuilder}
+            />
+          </Suspense>
 
           <PackBuilder onAddPack={handleAddToCart} />
 
@@ -352,6 +377,48 @@ export function App() {
           onRemoveItem={handleRemoveItem}
           onClearCart={() => setCartItems([])}
         />
+
+        {/* Luxury Add-to-Cart Toast */}
+        <AnimatePresence>
+          {toastMsg && (
+            <motion.div
+              initial={{ opacity: 0, y: 16, scale: 0.96 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={{ opacity: 0, y: 10, scale: 0.97 }}
+              transition={{ duration: 0.24, ease: [0.23, 1, 0.32, 1] }}
+              className="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 flex items-center gap-3 rounded-full bg-[#0E0E0D]/95 backdrop-blur-xl px-4 py-2.5 text-xs text-[#FAF9F6] ring-1 ring-white/15 shadow-2xl max-w-[92vw]"
+            >
+              <span className="h-5 w-5 rounded-full bg-[#B8A88A] text-[#0E0E0D] flex items-center justify-center shrink-0">
+                <Check className="w-3 h-3" />
+              </span>
+              <span className="truncate font-medium">{toastMsg}</span>
+              <button
+                type="button"
+                onClick={() => {
+                  setToastMsg(null);
+                  setCartOpen(true);
+                }}
+                className="shrink-0 rounded-full bg-white/15 px-3 py-1 text-[11px] font-semibold text-white hover:bg-white hover:text-[#0E0E0D] transition-colors cursor-pointer"
+              >
+                Voir le panier
+              </button>
+            </motion.div>
+          )}
+        </AnimatePresence>
+
+        {/* Floating WhatsApp Quick-Order Button */}
+        {!cartOpen && !quickViewProduct && (
+          <a
+            href="https://wa.me/212621963172?text=Bonjour%20PINOTIC%2C%20je%20souhaite%20commander%20un%20article."
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="Commander sur WhatsApp"
+            className="fixed bottom-5 right-5 z-30 inline-flex items-center gap-2 rounded-full bg-[#0E0E0D] text-[#FAF9F6] px-4 py-3 text-xs font-semibold ring-1 ring-white/15 shadow-[0_12px_28px_-8px_rgba(14,14,13,0.45)] hover:bg-[#262624] transition-colors"
+          >
+            <MessageCircle className="w-4 h-4 text-[#B8A88A]" />
+            <span className="hidden sm:inline">WhatsApp</span>
+          </a>
+        )}
       </div>
     </MotionConfig>
   );

@@ -74,8 +74,8 @@ export function PackBuilder({ onAddPack }: PackBuilderProps) {
     onSelectSize: (s: Size) => void
   ) => {
     const item = PACK_ELIGIBLE[selectedIdx];
-    const activeFilter =
-      item.swatches.find((s) => s.name === selectedColor)?.filter ?? 'none';
+    const activeSwatch = item.swatches.find((s) => s.name === selectedColor);
+    const activeFilter = activeSwatch?.filter ?? 'none';
 
     return (
       <div className="rounded-2xl border border-[#E5E3DC] bg-white p-4 sm:p-5 space-y-4">
@@ -89,12 +89,24 @@ export function PackBuilder({ onAddPack }: PackBuilderProps) {
         </div>
 
         <div className="flex gap-4 items-center">
-          <img
-            src={item.image}
-            alt={item.name}
-            style={{ filter: activeFilter }}
-            className="h-24 w-20 rounded-xl object-cover bg-[#F2F1EC] shrink-0 transition-[filter] duration-300"
-          />
+          <div className="relative h-24 w-20 rounded-xl overflow-hidden bg-[#F2F1EC] shrink-0">
+            <img
+              src={item.image}
+              alt={item.name}
+              style={{ filter: activeFilter }}
+              className="h-full w-full object-cover transition-[filter] duration-300"
+            />
+            {activeSwatch?.blendHex && (
+              <div
+                aria-hidden="true"
+                style={{
+                  backgroundColor: activeSwatch.blendHex,
+                  mixBlendMode: activeSwatch.blendMode ?? 'multiply',
+                }}
+                className="pointer-events-none absolute inset-0 transition-colors duration-300"
+              />
+            )}
+          </div>
           <div className="flex-1 min-w-0 space-y-2">
             <select
               value={selectedIdx}

@@ -47,8 +47,8 @@ export function ProductModal({
     };
   }, [product]);
 
-  const activeFilter =
-    product?.swatches.find((s) => s.name === color)?.filter ?? 'none';
+  const activeSwatch = product?.swatches.find((s) => s.name === color);
+  const activeFilter = activeSwatch?.filter ?? 'none';
 
   const handleAdd = () => {
     if (!product) return;
@@ -103,6 +103,16 @@ export function ProductModal({
                 style={{ filter: activeFilter }}
                 className="h-full w-full object-cover object-center transition-[filter] duration-300 ease-[cubic-bezier(0.23,1,0.32,1)]"
               />
+              {activeSwatch?.blendHex && (
+                <div
+                  aria-hidden="true"
+                  style={{
+                    backgroundColor: activeSwatch.blendHex,
+                    mixBlendMode: activeSwatch.blendMode ?? 'multiply',
+                  }}
+                  className="pointer-events-none absolute inset-0 transition-colors duration-300"
+                />
+              )}
               {product.badge && (
                 <span className="absolute top-3 left-3 sm:top-4 sm:left-4 rounded-full bg-[#141414] px-3 py-1 text-[11px] font-semibold uppercase tracking-wider text-[#FAFAF8]">
                   {product.badge}

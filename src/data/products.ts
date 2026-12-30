@@ -13,6 +13,8 @@ export interface Swatch {
   name: string;
   hex: string;
   filter?: string;
+  blendHex?: string;
+  blendMode?: 'screen' | 'multiply';
 }
 
 export interface Product {
@@ -70,8 +72,9 @@ export const PRODUCTS: Product[] = [
     gsm: '480 GSM',
     swatches: [
       { name: 'Noir Profond', hex: '#141414' },
-      { name: 'Charcoal Délavé', hex: '#4A4A48', filter: 'brightness(1.18) contrast(0.92)' },
-      { name: 'Gris Chiné', hex: '#9A9A95', filter: 'grayscale(1) brightness(1.36) contrast(0.84)' },
+      { name: 'Charcoal Délavé', hex: '#4A4A48', blendHex: '#3E3E3C', blendMode: 'screen' },
+      { name: 'Gris Chiné', hex: '#9A9A95', blendHex: '#7A7A76', blendMode: 'screen' },
+      { name: 'Vert Bouteille', hex: '#223B2F', blendHex: '#1B4332', blendMode: 'screen' },
     ],
     sizes: ['S', 'M', 'L', 'XL'],
     description:
@@ -90,8 +93,9 @@ export const PRODUCTS: Product[] = [
     gsm: '480 GSM',
     swatches: [
       { name: 'Gris Chiné', hex: '#9A9A95' },
-      { name: 'Charcoal', hex: '#4A4A48', filter: 'brightness(0.76) contrast(1.12)' },
-      { name: 'Noir Profond', hex: '#141414', filter: 'brightness(0.52) contrast(1.25)' },
+      { name: 'Charcoal', hex: '#4A4A48', blendHex: '#6E6E6A', blendMode: 'multiply' },
+      { name: 'Vert Bouteille', hex: '#223B2F', blendHex: '#436B58', blendMode: 'multiply' },
+      { name: 'Noir Profond', hex: '#141414', blendHex: '#383836', blendMode: 'multiply' },
     ],
     sizes: ['S', 'M', 'L', 'XL'],
     description:
@@ -111,7 +115,7 @@ export const PRODUCTS: Product[] = [
       { name: 'Vert Bouteille', hex: '#223B2F' },
       { name: 'Bleu Marine', hex: '#1D293D', filter: 'hue-rotate(95deg) saturate(1.1)' },
       { name: 'Bordeaux', hex: '#4A1F28', filter: 'hue-rotate(195deg) saturate(0.95) brightness(0.95)' },
-      { name: 'Noir Profond', hex: '#141414', filter: 'grayscale(1) brightness(0.62) contrast(1.25)' },
+      { name: 'Noir Profond', hex: '#141414', filter: 'grayscale(1) brightness(0.45) contrast(1.35)' },
     ],
     sizes: ['S', 'M', 'L', 'XL'],
     description:
@@ -130,8 +134,8 @@ export const PRODUCTS: Product[] = [
     gsm: '520 GSM',
     swatches: [
       { name: 'Charcoal Olive', hex: '#3A3D36' },
-      { name: 'Noir Profond', hex: '#141414', filter: 'grayscale(1) brightness(0.75) contrast(1.18)' },
-      { name: 'Sable', hex: '#B8AD9E', filter: 'sepia(0.32) brightness(1.12) contrast(0.95)' },
+      { name: 'Noir Profond', hex: '#141414', filter: 'grayscale(1) brightness(0.55) contrast(1.25)' },
+      { name: 'Sable', hex: '#B8AD9E', blendHex: '#7A6F5E', blendMode: 'screen' },
     ],
     sizes: ['S', 'M', 'L', 'XL'],
     description:
@@ -149,8 +153,8 @@ export const PRODUCTS: Product[] = [
     gsm: '440 GSM',
     swatches: [
       { name: 'Écru Naturel', hex: '#E8E4DA' },
-      { name: 'Gris Chiné', hex: '#9A9A95', filter: 'grayscale(1) brightness(0.84) contrast(1.06)' },
-      { name: 'Noir Délavé', hex: '#242422', filter: 'grayscale(1) brightness(0.54) contrast(1.22)' },
+      { name: 'Gris Chiné', hex: '#9A9A95', blendHex: '#A8A8A2', blendMode: 'multiply' },
+      { name: 'Noir Délavé', hex: '#242422', blendHex: '#4A4A46', blendMode: 'multiply' },
     ],
     sizes: ['S', 'M', 'L', 'XL'],
     description:
@@ -169,7 +173,7 @@ export const PRODUCTS: Product[] = [
     gsm: '460 GSM',
     swatches: [
       { name: 'Noir Profond', hex: '#141414' },
-      { name: 'Gris Chiné', hex: '#9A9A95', filter: 'grayscale(1) brightness(1.22) contrast(0.9)' },
+      { name: 'Gris Chiné', hex: '#9A9A95', blendHex: '#666662', blendMode: 'screen' },
     ],
     sizes: ['S', 'M', 'L', 'XL'],
     description:
@@ -187,7 +191,7 @@ export const PRODUCTS: Product[] = [
     gsm: '300 GSM',
     swatches: [
       { name: 'Écru Washed', hex: '#E8E4DA' },
-      { name: 'Charcoal Délavé', hex: '#2F3032', filter: 'grayscale(1) brightness(0.55) contrast(1.22)' },
+      { name: 'Charcoal Délavé', hex: '#2F3032', blendHex: '#52524E', blendMode: 'multiply' },
     ],
     sizes: ['S', 'M', 'L', 'XL'],
     description:
@@ -207,7 +211,7 @@ export const PRODUCTS: Product[] = [
     gsm: '480 GSM',
     swatches: [
       { name: 'Noir & Charcoal', hex: '#141414' },
-      { name: 'Gris & Noir', hex: '#7A7A75', filter: 'grayscale(1) brightness(1.28) contrast(0.88)' },
+      { name: 'Gris & Noir', hex: '#7A7A75', blendHex: '#6E6E6A', blendMode: 'screen' },
     ],
     sizes: ['S', 'M', 'L', 'XL'],
     description:
@@ -243,7 +247,7 @@ export const PRODUCTS: Product[] = [
     gsm: '480 GSM',
     swatches: [
       { name: 'Gris Chiné', hex: '#9A9A95' },
-      { name: 'Noir Profond', hex: '#141414', filter: 'brightness(0.54) contrast(1.24)' },
+      { name: 'Noir Profond', hex: '#141414', blendHex: '#383836', blendMode: 'multiply' },
     ],
     sizes: ['S', 'M', 'L', 'XL'],
     description:

@@ -21,8 +21,8 @@ export function ProductCard({
   );
   const [addedSize, setAddedSize] = useState<Size | null>(null);
 
-  const activeFilter =
-    product.swatches.find((s) => s.name === selectedColor)?.filter ?? 'none';
+  const activeSwatch = product.swatches.find((s) => s.name === selectedColor);
+  const activeFilter = activeSwatch?.filter ?? 'none';
 
   // Subtle 3D perspective tilt on hover-capable devices
   const tiltX = useMotionValue(0);
@@ -75,6 +75,16 @@ export function ProductCard({
           style={{ filter: activeFilter }}
           className="h-full w-full object-cover object-center hover-zoom-img"
         />
+        {activeSwatch?.blendHex && (
+          <div
+            aria-hidden="true"
+            style={{
+              backgroundColor: activeSwatch.blendHex,
+              mixBlendMode: activeSwatch.blendMode ?? 'multiply',
+            }}
+            className="pointer-events-none absolute inset-0 transition-colors duration-300"
+          />
+        )}
 
         {/* Top Badges */}
         <div className="absolute top-3 left-3 right-3 flex items-center justify-between pointer-events-none">
