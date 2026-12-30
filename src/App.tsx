@@ -424,7 +424,7 @@ export function App() {
 
         <ReviewsAndFaq />
 
-        <TrustAndFooter />
+        <TrustAndFooter onSelectCategory={(cat) => scrollToCollection(cat)} />
 
         <ProductModal
           product={quickViewProduct}

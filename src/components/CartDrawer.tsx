@@ -17,6 +17,7 @@ import {
   WHATSAPP_NUMBER,
 } from '../config';
 import { useDialogFocus } from '../hooks/useDialogFocus';
+import { useBodyScrollLock } from '../hooks/useBodyScrollLock';
 
 export interface CartItem {
   key: string;
@@ -52,7 +53,25 @@ export function CartDrawer({
   const [address, setAddress] = useState('');
   const [orderRef, setOrderRef] = useState('');
   const [whatsappUrl, setWhatsappUrl] = useState('');
-  const drawerRef = useDialogFocus<HTMLElement>(open, onClose);
+
+  const resetAndClose = () => {
+    const wasSuccess = step === 'success';
+    if (wasSuccess) onClearCart();
+    onClose();
+    setTimeout(() => {
+      setStep('cart');
+      if (wasSuccess) {
+        setFullName('');
+        setPhone('');
+        setAddress('');
+        setWhatsappUrl('');
+      }
+    }, 300);
+  };
+
+  // Escape / focus trap use the same reset path as the close button.
+  const drawerRef = useDialogFocus<HTMLElement>(open, resetAndClose);
+  useBodyScrollLock(open);
 
   const subtotal = items.reduce(
     (sum, item) => sum + item.product.price * item.quantity,
@@ -96,15 +115,9 @@ export function CartDrawer({
     setWhatsappUrl(url);
     setOrderRef(ref);
     setStep('success');
-    onClearCart();
+    // Keep the cart until the visitor actually leaves the confirmation screen
+    // (or re-opens WhatsApp), so a blocked popup never loses the order.
     window.open(url, '_blank', 'noopener,noreferrer');
-  };
-
-  const resetAndClose = () => {
-    onClose();
-    setTimeout(() => {
-      setStep('cart');
-    }, 300);
   };
 
   return (
@@ -200,6 +213,7 @@ export function CartDrawer({
                         href={whatsappUrl}
                         target="_blank"
                         rel="noopener noreferrer"
+                        onClick={() => onClearCart()}
                         className="w-full rounded-full bg-[#141414] px-6 py-3 text-xs font-semibold text-white hover:bg-[#2A2A28] transition-colors text-center"
                       >
                         Envoyer sur WhatsApp (06 21 96 31 72)

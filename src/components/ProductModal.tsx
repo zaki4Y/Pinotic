@@ -3,6 +3,7 @@ import { motion, AnimatePresence } from 'motion/react';
 import { X, ShieldCheck, Truck, Ruler, Check } from 'lucide-react';
 import { Product, Size } from '../data/products';
 import { useDialogFocus } from '../hooks/useDialogFocus';
+import { useBodyScrollLock } from '../hooks/useBodyScrollLock';
 
 interface ProductModalProps {
   product: Product | null;
@@ -22,6 +23,7 @@ export function ProductModal({
   const [added, setAdded] = useState(false);
   const [showSizeGuide, setShowSizeGuide] = useState(false);
   const dialogRef = useDialogFocus<HTMLDivElement>(!!product, onClose);
+  useBodyScrollLock(!!product);
 
   useEffect(() => {
     if (product) {
@@ -30,15 +32,6 @@ export function ProductModal({
       setAdded(false);
       setShowSizeGuide(false);
     }
-  }, [product]);
-
-  useEffect(() => {
-    if (!product) return;
-    const prevOverflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
-    return () => {
-      document.body.style.overflow = prevOverflow;
-    };
   }, [product]);
 
   const activeSwatch = product?.swatches.find((s) => s.name === color);

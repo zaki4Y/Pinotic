@@ -5,6 +5,7 @@ import { Category } from '../data/products';
 import { WHATSAPP_URL } from '../config';
 import { motionScrollBehavior } from '../lib/motion';
 import { useDialogFocus } from '../hooks/useDialogFocus';
+import { useBodyScrollLock } from '../hooks/useBodyScrollLock';
 
 interface NavbarProps {
   activeCategory: Category;
@@ -49,6 +50,7 @@ export function Navbar({
   const menuRef = useDialogFocus<HTMLElement>(mobileMenuOpen, () =>
     setMobileMenuOpen(false)
   );
+  useBodyScrollLock(mobileMenuOpen);
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 24);

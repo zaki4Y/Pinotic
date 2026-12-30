@@ -1,6 +1,15 @@
 import { motion } from 'motion/react';
 import { ShieldCheck, Truck, Layers, MapPin } from 'lucide-react';
 import { WHATSAPP_URL } from '../config';
+import { Category } from '../data/products';
+
+const FOOTER_COLLECTIONS: { label: string; category: Category }[] = [
+  { label: 'Capuches Oversize', category: 'Capuches' },
+  { label: 'Sweat-shirts Boxy', category: 'Sweat-shirts' },
+  { label: 'Vestes & Polaires', category: 'Vestes' },
+  { label: 'Joggings Baggy', category: 'Joggings' },
+  { label: 'Packs Hiver (450 DH)', category: 'Packs' },
+];
 
 const PILLARS = [
   {
@@ -25,7 +34,11 @@ const PILLARS = [
   },
 ];
 
-export function TrustAndFooter() {
+interface TrustAndFooterProps {
+  onSelectCategory?: (category: Category) => void;
+}
+
+export function TrustAndFooter({ onSelectCategory }: TrustAndFooterProps) {
   return (
     <>
       {/* Trust Pillars */}
@@ -83,11 +96,21 @@ export function TrustAndFooter() {
                 Collections
               </h4>
               <ul className="space-y-2 text-white/80">
-                <li>Capuches Oversize</li>
-                <li>Sweat-shirts Boxy</li>
-                <li>Vestes &amp; Polaires</li>
-                <li>Joggings Baggy</li>
-                <li>Packs Hiver (450 DH)</li>
+                {FOOTER_COLLECTIONS.map((item) => (
+                  <li key={item.label}>
+                    <a
+                      href="#collection"
+                      onClick={(e) => {
+                        if (!onSelectCategory) return;
+                        e.preventDefault();
+                        onSelectCategory(item.category);
+                      }}
+                      className="underline-offset-4 hover:text-white hover:underline transition-colors"
+                    >
+                      {item.label}
+                    </a>
+                  </li>
+                ))}
               </ul>
             </div>
 

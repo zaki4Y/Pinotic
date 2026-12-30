@@ -52,3 +52,32 @@
 2. **Product pages / prerender**: daba site SPA b page wa7da (`/`) — les produits ma 3ndhomch URLs khass bihom bach Google y-indexihom wa7ed b wa7ed. Khass routes (wla SSG/prerender b Vite + react-snap wla migration l framework SSR) + `Product` schema per page + sitemap entries per product.
 3. **Manual QA**: test keyboard (Tab/Shift+Tab/Escape f modal, panier, mobile menu), test screen reader, w test 3la tel 7a9i9i (iOS Safari + Android Chrome). Zid 3liha `npm run build` + `npm run preview` + Rich Results Test 3la JSON-LD.
 4. **Search Console / Analytics**: zid site f Google Search Console (submit sitemap.xml) w Vercel Analytics (optionnel).
+
+---
+
+## PHASE 2 — Audit jdid (baqi, ma tzadch f commit 9dim)
+
+### Content / Business
+
+- [ ] **Tsawer 7a9i9iyin l 6 produits** li baqyin: `Jogging Baggy` (daba hero-editorial), `T-shirt Boxy Washed` (daba sweat-ecru), `Pack Full Fit` (hero-editorial), `Capuche Zippée Archive` (veste-polaire), `Sweat Forest` (hoodie-vert), `Capuche Archive` (hoodie-gris) — 12 produit b 6 tsawer ghir daba
+- [ ] **Categories fihom 1 produit**: `Joggings` (1) w `T-shirts` (1) — zid produits wla 9llel categories
+- [ ] **Pages légales** ma kaynin 3amaran: Mentions légales, CGV, Politique de confidentialité, Politique de retour/remboursement + liens f footer (khass l COD Maroc + ads Meta/TikTok)
+- [ ] **Avis / claims**: "Avis Clients Vérifiés • 4.9/5 • +400 commandes" hardcodé b 3 témoignages — ila machi preuves 7a9i9iyin, bddelhom b témoignages wla avis réels (w la tzidch aggregateRating schema ila machi réels)
+- [ ] **Analytics / Pixel**: Vercel Analytics, Meta Pixel, TikTok Pixel... ila ghadi tdir ads
+- [ ] **Domaine + Search Console** (chouf BACKLOG 1 w 4 fo9)
+
+### UX / Bugs code (n9der ndirhom ana)
+
+- [x] **Body scroll lock f `CartDrawer` + mobile menu** — `useBodyScrollLock` f CartDrawer, mobile menu w ProductModal
+- [x] **CartDrawer Escape**: daba kaysta3mel `resetAndClose` (nafs triq dyal close) → Escape f checkout/success kayrje3 l cart w kayreset les champs
+- [x] **Cart clear timing**: `onClearCart()` ma b9ach kaydaro f submit — panier kayb9a 7ta tsedd success wla tclick "Envoyer sur WhatsApp" (popup blocked ma kaydich panier)
+- [x] **Footer "Collections"**: daba `<a href="#collection">` clickable kayfiltri la catégorie w kayscrolli liha
+- [x] **Apple touch icon**: `apple-touch-icon.png` 180×180 + `favicon-32x32.png` + links f `index.html`
+- [x] **README.md** mktub kamel + **`tsconfig.tsbuildinfo`** t7ayed men git w `*.tsbuildinfo` tzad f `.gitignore`
+- [x] **Focus-visible consistent**: global `:focus-visible` ring f `src/index.css` (champagne l buttons/links, ink l inputs)
+- [ ] **Stock / rupture**: ma kaynch état "rupture de stock" — kol size dima disponible (optionnel)
+
+### Performance (optionnel)
+
+- [ ] Split lazy l `ProductModal` / `CartDrawer` bach y9der y9ll l main chunk (daba 345 KB / 104 KB gzip)
+- [ ] Verif console f prod mora deploy (CSP + JSON-LD + fonts self-host) — `npm run preview` w Rich Results Test
