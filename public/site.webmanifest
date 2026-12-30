@@ -1,0 +1,17 @@
+{
+  "name": "PINOTIC",
+  "short_name": "PINOTIC",
+  "description": "Streetwear oversize conçu au Maroc en molleton lourd 480 GSM. Paiement à la livraison partout au Maroc.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#FAF9F6",
+  "theme_color": "#0E0E0D",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}

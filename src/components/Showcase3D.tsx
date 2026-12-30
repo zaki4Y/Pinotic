@@ -324,6 +324,7 @@ export function Showcase3D({ onQuickView, onSelectPacks }: Showcase3DProps) {
                     key={look.id}
                     type="button"
                     onClick={() => handleSelectLook(idx)}
+                    aria-pressed={active}
                     className={`inline-flex items-center gap-2 rounded-full px-3 py-1.5 text-xs font-medium border transition-all cursor-pointer ${
                       active
                         ? 'bg-white text-[#141414] border-white'
@@ -345,12 +346,23 @@ export function Showcase3D({ onQuickView, onSelectPacks }: Showcase3DProps) {
           <div style={{ perspective: 1000 }} className="pt-1 max-w-md">
             <motion.div
               style={{ rotateX, rotateY, transformStyle: 'preserve-3d' }}
+              role="button"
+              tabIndex={0}
+              aria-label={`Aperçu rapide ${activeLook.product.name}`}
               onClick={() => onQuickView(activeLook.product)}
-              className="group cursor-pointer rounded-2xl border border-white/15 bg-white/[0.06] backdrop-blur-md p-3.5 flex items-center gap-4 hover:border-white/30 transition-colors"
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                  e.preventDefault();
+                  onQuickView(activeLook.product);
+                }
+              }}
+              className="group cursor-pointer rounded-2xl border border-white/15 bg-white/[0.06] backdrop-blur-md p-3.5 flex items-center gap-4 hover:border-white/30 transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
             >
               <img
                 src={activeLook.product.image}
                 alt={activeLook.product.name}
+                loading="lazy"
+                decoding="async"
                 style={{ transform: 'translateZ(24px)' }}
                 className="h-20 w-16 rounded-xl object-cover bg-[#F2F2EF] shrink-0"
               />
@@ -407,6 +419,8 @@ export function Showcase3D({ onQuickView, onSelectPacks }: Showcase3DProps) {
               <img
                 src={activeLook.product.image}
                 alt={activeLook.product.name}
+                loading="lazy"
+                decoding="async"
                 className="h-full w-full object-contain p-6"
               />
             )}
@@ -416,6 +430,7 @@ export function Showcase3D({ onQuickView, onSelectPacks }: Showcase3DProps) {
               onClick={() => {
                 spinBoost.current += Math.PI * 2;
               }}
+              aria-label="Faire pivoter le vêtement de 360 degrés"
               className="absolute top-4 right-4 inline-flex items-center gap-1.5 rounded-full bg-white/10 backdrop-blur-md border border-white/15 px-3 py-1.5 text-[10px] font-medium uppercase tracking-wider text-white/85 hover:bg-white/20 transition-colors cursor-pointer"
             >
               <RotateCw className="w-3 h-3" />

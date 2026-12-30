@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useMemo, useState } from 'react';
+﻿import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import {
   MotionConfig,
   motion,
@@ -29,6 +29,8 @@ import { LookbookParallax } from './components/LookbookParallax';
 import { CampaignFilm } from './components/CampaignFilm';
 import { PackBuilder } from './components/PackBuilder';
 import { ReviewsAndFaq } from './components/ReviewsAndFaq';
+import { WHATSAPP_URL } from './config';
+import { motionScrollBehavior } from './lib/motion';
 
 const Showcase3D = lazy(() =>
   import('./components/Showcase3D').then((m) => ({ default: m.Showcase3D }))
@@ -37,12 +39,46 @@ const Showcase3D = lazy(() =>
 type SortOption = 'featured' | 'price-asc' | 'price-desc';
 const CART_STORAGE_KEY = 'pinotic_cart_v1';
 
+type StoredCartItem = {
+  size?: Size;
+  color?: string;
+  quantity?: number;
+  product?: { id?: string };
+};
+
 function loadSavedCart(): CartItem[] {
   try {
     const raw = localStorage.getItem(CART_STORAGE_KEY);
     if (!raw) return [];
-    const parsed = JSON.parse(raw);
-    return Array.isArray(parsed) ? parsed : [];
+    const parsed: unknown = JSON.parse(raw);
+    if (!Array.isArray(parsed)) return [];
+
+    // Rebuild every line from the current catalogue so stale prices,
+    // renamed swatches or removed products never leak into the cart.
+    return parsed.flatMap((entry): CartItem[] => {
+      const item = entry as StoredCartItem;
+      const product = PRODUCTS.find((p) => p.id === item?.product?.id);
+      if (!product) return [];
+      const size = product.sizes.includes(item.size as Size)
+        ? (item.size as Size)
+        : product.sizes[0];
+      const color = product.swatches.some((s) => s.name === item.color)
+        ? (item.color as string)
+        : product.swatches[0]?.name ?? 'Standard';
+      const quantity = Math.max(
+        1,
+        Math.min(99, Math.floor(Number(item.quantity)) || 1)
+      );
+      return [
+        {
+          key: `${product.id}-${size}-${color}`,
+          product,
+          size,
+          color,
+          quantity,
+        },
+      ];
+    });
   } catch {
     return [];
   }
@@ -65,6 +101,8 @@ export function App() {
   const [cartOpen, setCartOpen] = useState(false);
   const [cartItems, setCartItems] = useState<CartItem[]>(loadSavedCart);
   const [toastMsg, setToastMsg] = useState<string | null>(null);
+  const [show3D, setShow3D] = useState(false);
+  const showcaseRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     try {
@@ -73,6 +111,27 @@ export function App() {
       // Ignore storage quota errors
     }
   }, [cartItems]);
+
+  // Load the heavy Three.js showcase only when the visitor scrolls near it.
+  useEffect(() => {
+    const node = showcaseRef.current;
+    if (!node || show3D) return;
+    if (typeof IntersectionObserver === 'undefined') {
+      setShow3D(true);
+      return;
+    }
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          setShow3D(true);
+          observer.disconnect();
+        }
+      },
+      { rootMargin: '400px 0px' }
+    );
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, [show3D]);
 
   const filteredProducts = useMemo(() => {
     let list = PRODUCTS.filter((p) => {
@@ -139,12 +198,12 @@ export function App() {
   const scrollToCollection = (cat?: Category) => {
     if (cat) setActiveCategory(cat);
     const el = document.getElementById('collection');
-    if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    if (el) el.scrollIntoView({ behavior: motionScrollBehavior(), block: 'start' });
   };
 
   const scrollToPackBuilder = () => {
     const el = document.getElementById('pack-builder');
-    if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    if (el) el.scrollIntoView({ behavior: motionScrollBehavior(), block: 'start' });
   };
 
   return (
@@ -174,18 +233,22 @@ export function App() {
             onQuickView={setQuickViewProduct}
           />
 
-          <Suspense
-            fallback={
-              <div className="h-[460px] bg-[#0E0E0D] border-b border-[#E5E3DC] flex items-center justify-center text-xs uppercase tracking-[0.2em] text-white/40">
-                Chargement Studio 3D...
-              </div>
-            }
-          >
-            <Showcase3D
-              onQuickView={setQuickViewProduct}
-              onSelectPacks={scrollToPackBuilder}
-            />
-          </Suspense>
+          <div ref={showcaseRef} className="min-h-[520px] bg-[#0E0E0D]">
+            {show3D && (
+              <Suspense
+                fallback={
+                  <div className="h-[520px] border-b border-[#E5E3DC] flex items-center justify-center text-xs uppercase tracking-[0.2em] text-white/40">
+                    Chargement Studio 3D...
+                  </div>
+                }
+              >
+                <Showcase3D
+                  onQuickView={setQuickViewProduct}
+                  onSelectPacks={scrollToPackBuilder}
+                />
+              </Suspense>
+            )}
+          </div>
 
           <PackBuilder onAddPack={handleAddToCart} />
 
@@ -299,7 +362,7 @@ export function App() {
               {/* Page Selector (mirrors ?page=1..3 collection browsing) */}
               {activeCategory === 'Tous' && !searchQuery && (
                 <div className="flex items-center gap-1 text-xs">
-                  <span className="text-[#8C8C86] mr-1">Page :</span>
+                  <span className="text-[#6E6D66] mr-1">Page :</span>
                   {(['all', 1, 2, 3] as const).map((pg) => (
                     <button
                       key={String(pg)}
@@ -382,6 +445,8 @@ export function App() {
         <AnimatePresence>
           {toastMsg && (
             <motion.div
+              role="status"
+              aria-live="polite"
               initial={{ opacity: 0, y: 16, scale: 0.96 }}
               animate={{ opacity: 1, y: 0, scale: 1 }}
               exit={{ opacity: 0, y: 10, scale: 0.97 }}
@@ -409,7 +474,7 @@ export function App() {
         {/* Floating WhatsApp Quick-Order Button */}
         {!cartOpen && !quickViewProduct && (
           <a
-            href="https://wa.me/212621963172?text=Bonjour%20PINOTIC%2C%20je%20souhaite%20commander%20un%20article."
+            href={`${WHATSAPP_URL}?text=Bonjour%20PINOTIC%2C%20je%20souhaite%20commander%20un%20article.`}
             target="_blank"
             rel="noopener noreferrer"
             aria-label="Commander sur WhatsApp"

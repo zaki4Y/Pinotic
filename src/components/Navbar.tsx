@@ -1,7 +1,10 @@
-import { useEffect, useState } from 'react';
+﻿import { useEffect, useState } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { ShoppingBag, Search, Menu, X } from 'lucide-react';
 import { Category } from '../data/products';
+import { WHATSAPP_URL } from '../config';
+import { motionScrollBehavior } from '../lib/motion';
+import { useDialogFocus } from '../hooks/useDialogFocus';
 
 interface NavbarProps {
   activeCategory: Category;
@@ -43,6 +46,9 @@ export function Navbar({
   const [searchOpen, setSearchOpen] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [activeNav, setActiveNav] = useState<NavKey>('Accueil');
+  const menuRef = useDialogFocus<HTMLElement>(mobileMenuOpen, () =>
+    setMobileMenuOpen(false)
+  );
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 24);
@@ -63,12 +69,12 @@ export function Navbar({
     }
     setMobileMenuOpen(false);
     if (item.targetId === 'top') {
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+      window.scrollTo({ top: 0, behavior: motionScrollBehavior() });
       return;
     }
     const el = document.getElementById(item.targetId);
     if (el) {
-      el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      el.scrollIntoView({ behavior: motionScrollBehavior(), block: 'start' });
     }
   };
 
@@ -101,6 +107,8 @@ export function Navbar({
               type="button"
               onClick={() => setMobileMenuOpen(true)}
               aria-label="Ouvrir le menu"
+              aria-expanded={mobileMenuOpen}
+              aria-controls="mobile-menu"
               className="lg:hidden h-9 w-9 -ml-2 rounded-full flex items-center justify-center text-[#0E0E0D] hover:bg-[#F2F1EC] transition-colors cursor-pointer"
             >
               <Menu className="w-5 h-5" />
@@ -148,7 +156,7 @@ export function Navbar({
               onClick={(e) => {
                 e.preventDefault();
                 setActiveNav('Accueil');
-                window.scrollTo({ top: 0, behavior: 'smooth' });
+                window.scrollTo({ top: 0, behavior: motionScrollBehavior() });
               }}
               className="font-display text-xl sm:text-2xl font-extrabold tracking-[-0.04em] text-[#0E0E0D]"
             >
@@ -170,8 +178,9 @@ export function Navbar({
                     value={searchQuery}
                     onChange={(e) => onSearchChange(e.target.value)}
                     placeholder="Rechercher..."
+                    aria-label="Rechercher un article"
                     autoFocus
-                    className="hidden sm:block mr-1 h-8 rounded-full border border-[#E5E3DC] bg-white px-3 text-xs text-[#0E0E0D] placeholder:text-[#8E8C84] focus:outline-none focus:border-[#0E0E0D]"
+                    className="hidden sm:block mr-1 h-8 rounded-full border border-[#E5E3DC] bg-white px-3 text-xs text-[#0E0E0D] placeholder:text-[#6E6D66] focus:outline-none focus:border-[#0E0E0D]"
                   />
                 )}
               </AnimatePresence>
@@ -182,6 +191,7 @@ export function Navbar({
                   if (searchOpen) onSearchChange('');
                 }}
                 aria-label="Rechercher"
+                aria-expanded={searchOpen}
                 className="h-9 w-9 rounded-full flex items-center justify-center text-[#0E0E0D] hover:bg-[#F2F1EC] transition-colors cursor-pointer"
               >
                 <Search className="w-[18px] h-[18px]" />
@@ -226,7 +236,8 @@ export function Navbar({
                 value={searchQuery}
                 onChange={(e) => onSearchChange(e.target.value)}
                 placeholder="Rechercher un article (capuche, veste...)"
-                className="w-full h-9 rounded-full border border-[#E5E3DC] bg-white px-4 text-xs text-[#0E0E0D] placeholder:text-[#8E8C84] focus:outline-none focus:border-[#0E0E0D]"
+                aria-label="Rechercher un article"
+                className="w-full h-9 rounded-full border border-[#E5E3DC] bg-white px-4 text-xs text-[#0E0E0D] placeholder:text-[#6E6D66] focus:outline-none focus:border-[#0E0E0D]"
               />
             </motion.div>
           )}
@@ -246,6 +257,12 @@ export function Navbar({
               className="fixed inset-0 bg-black/40 backdrop-blur-xs"
             />
             <motion.aside
+              ref={menuRef}
+              id="mobile-menu"
+              tabIndex={-1}
+              role="dialog"
+              aria-modal="true"
+              aria-label="Menu de navigation"
               initial={{ x: '-100%' }}
               animate={{ x: 0 }}
               exit={{ x: '-100%' }}
@@ -293,7 +310,7 @@ export function Navbar({
                   Tu reçois d’abord. Tu paies après.
                 </p>
                 <a
-                  href="https://wa.me/212621963172"
+                  href={WHATSAPP_URL}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="block underline underline-offset-4 text-[#0E0E0D]"

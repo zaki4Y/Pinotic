@@ -1,4 +1,4 @@
-import { motion, useScroll, useTransform } from 'motion/react';
+﻿import { motion, useScroll, useTransform } from 'motion/react';
 import { ArrowDownRight, ShieldCheck, Truck } from 'lucide-react';
 import { useRef } from 'react';
 
@@ -121,7 +121,7 @@ export function Hero({ onExplore, onSelectPacks }: HeroProps) {
               className="relative aspect-[4/3] sm:aspect-[16/12] lg:aspect-[5/4] overflow-hidden rounded-[20px] bg-[#E8E6DF] ring-1 ring-inset ring-black/[0.06] shadow-[0_30px_60px_-28px_rgba(14,14,13,0.22)]"
             >
               <motion.img
-                src="/images/hero-editorial.jpg"
+                src="/images/hero-editorial.webp"
                 alt="PINOTIC Streetwear Oversize Lookbook"
                 style={{ scale: imageScale, y: imageY }}
                 className="h-full w-full object-cover object-center will-change-transform"

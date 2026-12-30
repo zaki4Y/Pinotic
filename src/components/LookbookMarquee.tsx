@@ -1,5 +1,6 @@
 import { motion } from 'motion/react';
 import { ShieldCheck, Truck, Layers, MapPin } from 'lucide-react';
+import { WHATSAPP_URL } from '../config';
 
 const PILLARS = [
   {
@@ -102,7 +103,7 @@ export function TrustAndFooter() {
               </p>
               <p>
                 <a
-                  href="https://wa.me/212621963172"
+                  href={WHATSAPP_URL}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="inline-flex items-center gap-1.5 text-white underline underline-offset-4 hover:text-white/80 transition-colors"

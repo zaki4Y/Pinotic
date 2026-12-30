@@ -93,6 +93,8 @@ export function PackBuilder({ onAddPack }: PackBuilderProps) {
             <img
               src={item.image}
               alt={item.name}
+              loading="lazy"
+              decoding="async"
               style={{ filter: activeFilter }}
               className="h-full w-full object-cover transition-[filter] duration-300"
             />
@@ -131,6 +133,8 @@ export function PackBuilder({ onAddPack }: PackBuilderProps) {
                     type="button"
                     onClick={() => onSelectColor(sw.name)}
                     title={sw.name}
+                    aria-label={`Couleur ${sw.name}`}
+                    aria-pressed={active}
                     className={`h-5 w-5 rounded-full border cursor-pointer transition-transform ${
                       active
                         ? 'scale-110 ring-1 ring-[#0E0E0D] ring-offset-2'
@@ -154,6 +158,7 @@ export function PackBuilder({ onAddPack }: PackBuilderProps) {
                 key={s}
                 type="button"
                 onClick={() => onSelectSize(s)}
+                aria-pressed={active}
                 className={`h-8 rounded-lg text-xs font-semibold transition-colors cursor-pointer ${
                   active
                     ? 'bg-[#0E0E0D] text-[#FAF9F6]'

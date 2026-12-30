@@ -16,3 +16,6 @@ npm-debug.log*
 .env*.local
 .DS_Store
 Thumbs.db
+
+# Agent skills
+.agents/

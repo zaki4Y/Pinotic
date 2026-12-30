@@ -1,4 +1,4 @@
-import { useState } from 'react';
+﻿import { useState } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import {
   X,
@@ -11,6 +11,12 @@ import {
   Truck,
 } from 'lucide-react';
 import { MOROCCAN_CITIES, Product, Size } from '../data/products';
+import {
+  FREE_SHIPPING_THRESHOLD,
+  SHIPPING_FEE,
+  WHATSAPP_NUMBER,
+} from '../config';
+import { useDialogFocus } from '../hooks/useDialogFocus';
 
 export interface CartItem {
   key: string;
@@ -46,15 +52,14 @@ export function CartDrawer({
   const [address, setAddress] = useState('');
   const [orderRef, setOrderRef] = useState('');
   const [whatsappUrl, setWhatsappUrl] = useState('');
-
-  const WHATSAPP_NUMBER = '212621963172';
+  const drawerRef = useDialogFocus<HTMLElement>(open, onClose);
 
   const subtotal = items.reduce(
     (sum, item) => sum + item.product.price * item.quantity,
     0
   );
-  const freeShipping = subtotal >= 450;
-  const shippingFee = items.length === 0 ? 0 : freeShipping ? 0 : 35;
+  const freeShipping = subtotal >= FREE_SHIPPING_THRESHOLD;
+  const shippingFee = items.length === 0 ? 0 : freeShipping ? 0 : SHIPPING_FEE;
   const total = subtotal + shippingFee;
 
   const handleCheckoutSubmit = (e: React.FormEvent) => {
@@ -118,6 +123,11 @@ export function CartDrawer({
 
           {/* Drawer Panel */}
           <motion.aside
+            ref={drawerRef}
+            tabIndex={-1}
+            role="dialog"
+            aria-modal="true"
+            aria-label="Panier"
             initial={{ x: '100%' }}
             animate={{ x: 0 }}
             exit={{ x: '100%' }}
@@ -219,12 +229,18 @@ export function CartDrawer({
                   </div>
 
                   <div>
-                    <label className="block text-xs font-semibold text-[#141414] mb-1.5">
+                    <label
+                      htmlFor="checkout-name"
+                      className="block text-xs font-semibold text-[#141414] mb-1.5"
+                    >
                       Nom complet *
                     </label>
                     <input
+                      id="checkout-name"
+                      name="name"
                       type="text"
                       required
+                      autoComplete="name"
                       value={fullName}
                       onChange={(e) => setFullName(e.target.value)}
                       placeholder="Ex: Yassine Bennani"
@@ -233,12 +249,21 @@ export function CartDrawer({
                   </div>
 
                   <div>
-                    <label className="block text-xs font-semibold text-[#141414] mb-1.5">
+                    <label
+                      htmlFor="checkout-phone"
+                      className="block text-xs font-semibold text-[#141414] mb-1.5"
+                    >
                       Téléphone (Maroc) *
                     </label>
                     <input
+                      id="checkout-phone"
+                      name="phone"
                       type="tel"
                       required
+                      inputMode="tel"
+                      autoComplete="tel"
+                      pattern="[0-9+ ]{9,15}"
+                      title="Numéro marocain : 06 XX XX XX XX ou +212 6 XX XX XX XX"
                       value={phone}
                       onChange={(e) => setPhone(e.target.value)}
                       placeholder="06 XX XX XX XX"
@@ -247,10 +272,15 @@ export function CartDrawer({
                   </div>
 
                   <div>
-                    <label className="block text-xs font-semibold text-[#141414] mb-1.5">
+                    <label
+                      htmlFor="checkout-city"
+                      className="block text-xs font-semibold text-[#141414] mb-1.5"
+                    >
                       Ville *
                     </label>
                     <select
+                      id="checkout-city"
+                      name="city"
                       value={city}
                       onChange={(e) => setCity(e.target.value)}
                       className="w-full h-11 rounded-xl border border-[#E4E4DF] bg-white px-3.5 text-sm focus:outline-none focus:border-[#141414]"
@@ -264,11 +294,17 @@ export function CartDrawer({
                   </div>
 
                   <div>
-                    <label className="block text-xs font-semibold text-[#141414] mb-1.5">
+                    <label
+                      htmlFor="checkout-address"
+                      className="block text-xs font-semibold text-[#141414] mb-1.5"
+                    >
                       Adresse de livraison *
                     </label>
                     <textarea
+                      id="checkout-address"
+                      name="address"
                       required
+                      autoComplete="street-address"
                       rows={2}
                       value={address}
                       onChange={(e) => setAddress(e.target.value)}
@@ -302,10 +338,14 @@ export function CartDrawer({
                         <Truck className="w-3.5 h-3.5" />
                         {freeShipping
                           ? 'Livraison gratuite débloquée !'
-                          : `Plus que ${450 - subtotal} DH pour la livraison gratuite`}
+                          : `Plus que ${FREE_SHIPPING_THRESHOLD - subtotal} DH pour la livraison gratuite`}
                       </span>
                       <span className="text-[11px] text-[#5E5E5A]">
-                        {Math.min(100, Math.round((subtotal / 450) * 100))}%
+                        {Math.min(
+                          100,
+                          Math.round((subtotal / FREE_SHIPPING_THRESHOLD) * 100)
+                        )}
+                        %
                       </span>
                     </div>
                     <div className="mt-2 h-1.5 w-full rounded-full bg-[#E4E4DF] overflow-hidden">
@@ -313,7 +353,10 @@ export function CartDrawer({
                         className="h-full bg-[#141414]"
                         initial={false}
                         animate={{
-                          width: `${Math.min(100, (subtotal / 450) * 100)}%`,
+                          width: `${Math.min(
+                            100,
+                            (subtotal / FREE_SHIPPING_THRESHOLD) * 100
+                          )}%`,
                         }}
                         transition={{ duration: 0.35, ease: [0.23, 1, 0.32, 1] }}
                       />
@@ -335,6 +378,7 @@ export function CartDrawer({
                         <img
                           src={item.product.image}
                           alt={item.product.name}
+                          decoding="async"
                           className="h-20 w-16 rounded-xl object-cover bg-[#F2F2EF] shrink-0"
                         />
                         <div className="flex-1 min-w-0 flex flex-col justify-between">
@@ -350,8 +394,8 @@ export function CartDrawer({
                             <button
                               type="button"
                               onClick={() => onRemoveItem(item.key)}
-                              className="text-[#8C8C86] hover:text-[#141414] transition-colors cursor-pointer"
-                              aria-label="Supprimer"
+                              className="text-[#6E6D66] hover:text-[#141414] transition-colors cursor-pointer"
+                              aria-label={`Supprimer ${item.product.name} du panier`}
                             >
                               <Trash2 className="w-3.5 h-3.5" />
                             </button>
@@ -362,16 +406,21 @@ export function CartDrawer({
                               <button
                                 type="button"
                                 onClick={() => onUpdateQty(item.key, -1)}
+                                aria-label={`Diminuer la quantité de ${item.product.name}`}
                                 className="h-6 w-6 flex items-center justify-center text-[#141414] cursor-pointer"
                               >
                                 <Minus className="w-3 h-3" />
                               </button>
-                              <span className="px-2 text-xs font-semibold">
+                              <span
+                                className="px-2 text-xs font-semibold"
+                                aria-live="polite"
+                              >
                                 {item.quantity}
                               </span>
                               <button
                                 type="button"
                                 onClick={() => onUpdateQty(item.key, 1)}
+                                aria-label={`Augmenter la quantité de ${item.product.name}`}
                                 className="h-6 w-6 flex items-center justify-center text-[#141414] cursor-pointer"
                               >
                                 <Plus className="w-3 h-3" />

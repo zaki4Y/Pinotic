@@ -1,4 +1,4 @@
-import { useState } from 'react';
+﻿import { useState } from 'react';
 import { motion, useMotionValue, useSpring, useTransform } from 'motion/react';
 import { Eye, Check } from 'lucide-react';
 import { Product, Size } from '../data/products';
@@ -72,6 +72,7 @@ export function ProductCard({
           src={product.image}
           alt={product.name}
           loading="lazy"
+          decoding="async"
           style={{ filter: activeFilter }}
           className="h-full w-full object-cover object-center hover-zoom-img"
         />
@@ -103,19 +104,19 @@ export function ProductCard({
               onQuickView(product);
             }}
             aria-label={`Aperçu rapide ${product.name}`}
-            className="pointer-events-auto h-8 w-8 rounded-full bg-white/90 backdrop-blur-md ring-1 ring-black/[0.06] flex items-center justify-center text-[#0E0E0D] opacity-0 translate-y-1 group-hover:opacity-100 group-hover:translate-y-0 transition-all duration-200 hover:bg-[#0E0E0D] hover:text-white cursor-pointer"
+            className="pointer-events-auto h-8 w-8 rounded-full bg-white/90 backdrop-blur-md ring-1 ring-black/[0.06] flex items-center justify-center text-[#0E0E0D] opacity-0 translate-y-1 group-hover:opacity-100 group-hover:translate-y-0 focus-visible:opacity-100 focus-visible:translate-y-0 [@media(hover:none)]:opacity-100 [@media(hover:none)]:translate-y-0 transition-all duration-200 hover:bg-[#0E0E0D] hover:text-white cursor-pointer"
           >
             <Eye className="w-3.5 h-3.5" />
           </button>
         </div>
 
         {/* Quick-Size Hover Bar */}
-        <div className="absolute inset-x-2.5 bottom-2.5 rounded-xl bg-[#FAF9F6]/90 backdrop-blur-xl p-2.5 ring-1 ring-inset ring-black/[0.07] shadow-[0_12px_24px_-8px_rgba(0,0,0,0.14)] opacity-0 translate-y-2 group-hover:opacity-100 group-hover:translate-y-0 transition-all duration-250 ease-[cubic-bezier(0.23,1,0.32,1)]">
+        <div className="absolute inset-x-2.5 bottom-2.5 rounded-xl bg-[#FAF9F6]/90 backdrop-blur-xl p-2.5 ring-1 ring-inset ring-black/[0.07] shadow-[0_12px_24px_-8px_rgba(0,0,0,0.15)] opacity-0 translate-y-2 group-hover:opacity-100 group-hover:translate-y-0 focus-within:opacity-100 focus-within:translate-y-0 [@media(hover:none)]:opacity-100 [@media(hover:none)]:translate-y-0 transition-all duration-250 ease-[cubic-bezier(0.23,1,0.32,1)]">
           <div className="flex items-center justify-between mb-1.5 px-1">
             <span className="text-[10px] font-semibold uppercase tracking-[0.16em] text-[#5C5B57]">
               Ajout rapide
             </span>
-            <span className="text-[10px] font-medium text-[#8E8C84] tabular-nums">
+            <span className="text-[10px] font-medium text-[#6E6D66] tabular-nums">
               {product.gsm}
             </span>
           </div>
@@ -127,6 +128,7 @@ export function ProductCard({
                   key={size}
                   type="button"
                   onClick={(e) => handleQuickAdd(e, size)}
+                  aria-label={`Ajouter la taille ${size} au panier`}
                   className={`h-7 rounded-lg text-[11px] font-semibold transition-colors duration-150 cursor-pointer flex items-center justify-center ${
                     isAdded
                       ? 'bg-[#0E0E0D] text-white'
@@ -144,15 +146,24 @@ export function ProductCard({
       {/* Product Info */}
       <div className="mt-3.5 flex flex-col gap-1 px-0.5">
         <div className="flex items-start justify-between gap-2">
-          <h3 className="text-[13px] sm:text-sm font-semibold text-[#0E0E0D] leading-snug tracking-[-0.01em] group-hover:underline decoration-[#B8A88A] underline-offset-4">
-            {product.name}
+          <h3 className="text-[13px] sm:text-sm font-semibold text-[#0E0E0D] leading-snug tracking-[-0.01em]">
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                onQuickView(product);
+              }}
+              className="text-left group-hover:underline decoration-[#B8A88A] underline-offset-4 cursor-pointer"
+            >
+              {product.name}
+            </button>
           </h3>
           <div className="flex items-baseline gap-1.5 shrink-0 tabular-nums">
             <span className="text-[13px] sm:text-sm font-bold text-[#0E0E0D]">
               {product.price} DH
             </span>
             {product.compareAtPrice && (
-              <span className="text-xs text-[#8E8C84] line-through">
+              <span className="text-xs text-[#6E6D66] line-through">
                 {product.compareAtPrice} DH
               </span>
             )}
@@ -173,6 +184,8 @@ export function ProductCard({
                 key={swatch.name}
                 type="button"
                 title={swatch.name}
+                aria-label={`Couleur ${swatch.name}`}
+                aria-pressed={active}
                 onClick={() => setSelectedColor(swatch.name)}
                 className={`h-4 w-4 rounded-full border transition-transform cursor-pointer ${
                   active
@@ -183,7 +196,7 @@ export function ProductCard({
               />
             );
           })}
-          <span className="ml-1 text-[11px] text-[#8C8C86]">
+          <span className="ml-1 text-[11px] text-[#6E6D66]">
             {selectedColor}
           </span>
         </div>

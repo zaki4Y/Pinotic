@@ -8,9 +8,18 @@
       name="description"
       content="PINOTIC : Streetwear oversize conçu au Maroc en molleton lourd 480 GSM. Paiement à la livraison (COD) et expédition rapide 24–48h partout au Maroc."
     />
+    <link rel="canonical" href="https://pinotic.vercel.app/" />
+    <meta name="robots" content="index, follow" />
+
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <meta name="theme-color" content="#0E0E0D" />
 
     <!-- OpenGraph / Facebook / WhatsApp / Instagram Preview -->
     <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://pinotic.vercel.app/" />
+    <meta property="og:site_name" content="PINOTIC" />
+    <meta property="og:locale" content="fr_MA" />
     <meta
       property="og:title"
       content="PINOTIC — Coupé Large. Conçu au Maroc. | 480 GSM"
@@ -19,16 +28,238 @@
       property="og:description"
       content="Streetwear oversize haut de gamme. Pack 2 Capuches à 450 DH. Tu reçois d’abord, tu paies après — Livraison 24–48h partout au Maroc."
     />
-    <meta property="og:image" content="/images/hero-editorial.jpg" />
-    <meta name="twitter:card" content="summary_large_image" />
-    <meta name="theme-color" content="#0E0E0D" />
-
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Syne:wght@600;700;800&display=swap"
-      rel="stylesheet"
+    <meta
+      property="og:image"
+      content="https://pinotic.vercel.app/images/hero-editorial.jpg"
     />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="675" />
+    <meta
+      property="og:image:alt"
+      content="Collection streetwear oversize PINOTIC conçue au Maroc"
+    />
+
+    <!-- Twitter / X -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta
+      name="twitter:title"
+      content="PINOTIC — Coupé Large. Conçu au Maroc. | 480 GSM"
+    />
+    <meta
+      name="twitter:description"
+      content="Streetwear oversize haut de gamme. Pack 2 Capuches à 450 DH. Paiement à la livraison partout au Maroc."
+    />
+    <meta
+      name="twitter:image"
+      content="https://pinotic.vercel.app/images/hero-editorial.jpg"
+    />
+
+    <!-- Critical hero image -->
+    <link
+      rel="preload"
+      as="image"
+      href="/images/hero-editorial.webp"
+      type="image/webp"
+      fetchpriority="high"
+    />
+
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": ["Organization", "LocalBusiness"],
+            "@id": "https://pinotic.vercel.app/#organization",
+            "name": "PINOTIC",
+            "url": "https://pinotic.vercel.app/",
+            "logo": "https://pinotic.vercel.app/favicon.svg",
+            "image": "https://pinotic.vercel.app/images/hero-editorial.jpg",
+            "description": "Streetwear oversize conçu au Maroc en molleton lourd 480 GSM, paiement à la livraison partout au Maroc.",
+            "telephone": "+212621963172",
+            "priceRange": "170–490 MAD",
+            "currenciesAccepted": "MAD",
+            "paymentAccepted": "Cash on delivery",
+            "address": {
+              "@type": "PostalAddress",
+              "addressLocality": "Casablanca",
+              "addressCountry": "MA"
+            },
+            "areaServed": {
+              "@type": "Country",
+              "name": "Maroc"
+            },
+            "sameAs": ["https://wa.me/212621963172"]
+          },
+          {
+            "@type": "WebSite",
+            "@id": "https://pinotic.vercel.app/#website",
+            "url": "https://pinotic.vercel.app/",
+            "name": "PINOTIC",
+            "inLanguage": "fr-MA",
+            "publisher": { "@id": "https://pinotic.vercel.app/#organization" }
+          },
+          {
+            "@type": "ItemList",
+            "@id": "https://pinotic.vercel.app/#collection",
+            "name": "Collection PINOTIC",
+            "itemListElement": [
+              {
+                "@type": "ListItem",
+                "position": 1,
+                "item": {
+                  "@type": "Product",
+                  "name": "Capuche Oversize Noir",
+                  "image": "https://pinotic.vercel.app/images/hoodie-noir.webp",
+                  "description": "Capuche oversize boxy en molleton lourd 480 GSM, coupé large, conçue au Maroc.",
+                  "brand": { "@type": "Brand", "name": "PINOTIC" },
+                  "offers": {
+                    "@type": "Offer",
+                    "url": "https://pinotic.vercel.app/#collection",
+                    "price": "300",
+                    "priceCurrency": "MAD",
+                    "availability": "https://schema.org/InStock",
+                    "itemCondition": "https://schema.org/NewCondition"
+                  }
+                }
+              },
+              {
+                "@type": "ListItem",
+                "position": 2,
+                "item": {
+                  "@type": "Product",
+                  "name": "Capuche Heavyweight Gris Chiné",
+                  "image": "https://pinotic.vercel.app/images/hoodie-gris.webp",
+                  "description": "Capuche heavyweight gris chiné oversize en molleton 480 GSM.",
+                  "brand": { "@type": "Brand", "name": "PINOTIC" },
+                  "offers": {
+                    "@type": "Offer",
+                    "url": "https://pinotic.vercel.app/#collection",
+                    "price": "300",
+                    "priceCurrency": "MAD",
+                    "availability": "https://schema.org/InStock",
+                    "itemCondition": "https://schema.org/NewCondition"
+                  }
+                }
+              },
+              {
+                "@type": "ListItem",
+                "position": 3,
+                "item": {
+                  "@type": "Product",
+                  "name": "Capuche Vert Bouteille",
+                  "image": "https://pinotic.vercel.app/images/hoodie-vert.webp",
+                  "description": "Capuche oversize vert bouteille en molleton lourd 480 GSM.",
+                  "brand": { "@type": "Brand", "name": "PINOTIC" },
+                  "offers": {
+                    "@type": "Offer",
+                    "url": "https://pinotic.vercel.app/#collection",
+                    "price": "300",
+                    "priceCurrency": "MAD",
+                    "availability": "https://schema.org/InStock",
+                    "itemCondition": "https://schema.org/NewCondition"
+                  }
+                }
+              },
+              {
+                "@type": "ListItem",
+                "position": 4,
+                "item": {
+                  "@type": "Product",
+                  "name": "Veste Polaire Sherpa Charcoal",
+                  "image": "https://pinotic.vercel.app/images/veste-polaire.webp",
+                  "description": "Veste polaire sherpa charcoal chaude et épaisse, coupe oversize.",
+                  "brand": { "@type": "Brand", "name": "PINOTIC" },
+                  "offers": {
+                    "@type": "Offer",
+                    "url": "https://pinotic.vercel.app/#collection",
+                    "price": "380",
+                    "priceCurrency": "MAD",
+                    "availability": "https://schema.org/InStock",
+                    "itemCondition": "https://schema.org/NewCondition"
+                  }
+                }
+              },
+              {
+                "@type": "ListItem",
+                "position": 5,
+                "item": {
+                  "@type": "Product",
+                  "name": "Sweat-shirt Cropped Écru",
+                  "image": "https://pinotic.vercel.app/images/sweat-ecru.webp",
+                  "description": "Sweat-shirt crewneck cropped écru en molleton lourd 480 GSM.",
+                  "brand": { "@type": "Brand", "name": "PINOTIC" },
+                  "offers": {
+                    "@type": "Offer",
+                    "url": "https://pinotic.vercel.app/#collection",
+                    "price": "250",
+                    "priceCurrency": "MAD",
+                    "availability": "https://schema.org/InStock",
+                    "itemCondition": "https://schema.org/NewCondition"
+                  }
+                }
+              },
+              {
+                "@type": "ListItem",
+                "position": 6,
+                "item": {
+                  "@type": "Product",
+                  "name": "Pack Hiver — 2 Capuches",
+                  "image": "https://pinotic.vercel.app/images/hoodie-noir.webp",
+                  "description": "Pack de 2 capuches oversize en molleton 480 GSM pour 450 DH au lieu de 600 DH, livraison gratuite.",
+                  "brand": { "@type": "Brand", "name": "PINOTIC" },
+                  "offers": {
+                    "@type": "Offer",
+                    "url": "https://pinotic.vercel.app/#pack-builder",
+                    "price": "450",
+                    "priceCurrency": "MAD",
+                    "availability": "https://schema.org/InStock",
+                    "itemCondition": "https://schema.org/NewCondition"
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "@type": "FAQPage",
+            "@id": "https://pinotic.vercel.app/#faq",
+            "mainEntity": [
+              {
+                "@type": "Question",
+                "name": "Comment fonctionne le paiement à la livraison ?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Vous passez commande en ligne ou via WhatsApp sans aucune carte bancaire. Vous réglez le montant total en espèces directement au livreur à la réception de votre colis."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Quel est le délai de livraison partout au Maroc ?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Nous expédions sous 24h depuis Casablanca. La livraison prend entre 24h et 48h ouvrables vers toutes les villes du Maroc (Rabat, Marrakech, Tanger, Agadir, Fès, etc.)."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Comment choisir ma taille Oversize ?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Nos pièces sont déjà patronnées « Coupé Large » (boxy fit). Prenez votre taille habituelle pour un rendu oversize maîtrisé, ou une taille au-dessus pour un effet très ample."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Puis-je échanger si la taille ne me convient pas ?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Oui, vous disposez de 7 jours après réception pour demander un échange de taille ou de couleur via notre service client WhatsApp (06 21 96 31 72)."
+                }
+              }
+            ]
+          }
+        ]
+      }
+    </script>
   </head>
   <body class="bg-[#FAF9F6] text-[#0E0E0D] antialiased selection:bg-[#0E0E0D] selection:text-[#FAF9F6]">
     <div id="root"></div>

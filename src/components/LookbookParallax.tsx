@@ -77,8 +77,17 @@ export function LookbookParallax({ onQuickView }: LookbookParallaxProps) {
             <motion.div
               key={item.product.id}
               style={{ y: item.y }}
+              role="button"
+              tabIndex={0}
+              aria-label={`Aperçu rapide ${item.product.name}`}
               onClick={() => onQuickView(item.product)}
-              className={`group cursor-pointer will-change-transform ${
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                  e.preventDefault();
+                  onQuickView(item.product);
+                }
+              }}
+              className={`group cursor-pointer will-change-transform rounded-2xl focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0E0E0D] ${
                 idx === 1 ? 'sm:mt-8' : ''
               }`}
             >
@@ -87,6 +96,7 @@ export function LookbookParallax({ onQuickView }: LookbookParallaxProps) {
                   src={item.product.image}
                   alt={item.product.name}
                   loading="lazy"
+                  decoding="async"
                   className="h-full w-full object-cover object-center hover-zoom-img"
                 />
                 <div className="absolute inset-x-3 bottom-3 rounded-xl bg-[#FAF9F6]/88 backdrop-blur-xl px-3.5 py-2.5 ring-1 ring-inset ring-white/70 flex items-center justify-between">

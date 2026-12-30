@@ -1,7 +1,8 @@
-import { useEffect, useState } from 'react';
+﻿import { useEffect, useState } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { Play, Pause, Film, ArrowUpRight } from 'lucide-react';
 import { Product, PRODUCTS } from '../data/products';
+import { prefersReducedMotion } from '../lib/motion';
 
 interface CampaignFilmProps {
   onQuickView: (product: Product) => void;
@@ -29,7 +30,7 @@ const SCENES: Scene[] = [
     headline: 'Coupé Large.',
     accent: 'Conçu au Maroc.',
     sub: 'Drop 04 — Silhouettes architecturales taillées pour le quotidien.',
-    image: '/images/hero-editorial.jpg',
+    image: '/images/hero-editorial.webp',
     product: PRODUCTS[0],
     durationMs: 3600,
   },
@@ -40,7 +41,7 @@ const SCENES: Scene[] = [
     headline: 'Molleton Lourd.',
     accent: 'Tenue Parfaite.',
     sub: 'Coton peigné haute densité, épaules tombantes et capuche doublée.',
-    image: '/images/hoodie-gris.jpg',
+    image: '/images/hoodie-gris.webp',
     product: PRODUCTS[1],
     durationMs: 3600,
   },
@@ -51,7 +52,7 @@ const SCENES: Scene[] = [
     headline: '2 Capuches.',
     accent: '450 DH.',
     sub: 'Livraison gratuite incluse partout au Maroc en 24–48h.',
-    image: '/images/hoodie-vert.jpg',
+    image: '/images/hoodie-vert.webp',
     product: PRODUCTS[7],
     durationMs: 3600,
   },
@@ -62,7 +63,7 @@ const SCENES: Scene[] = [
     headline: 'Tu Reçois.',
     accent: 'Tu Paies Après.',
     sub: 'Paiement en espèces à la livraison — zéro risque, zéro carte.',
-    image: '/images/veste-polaire.jpg',
+    image: '/images/veste-polaire.webp',
     product: PRODUCTS[3],
     durationMs: 3600,
   },
@@ -76,7 +77,7 @@ export function CampaignFilm({
   onExplore,
 }: CampaignFilmProps) {
   const [sceneIdx, setSceneIdx] = useState(0);
-  const [playing, setPlaying] = useState(true);
+  const [playing, setPlaying] = useState(() => !prefersReducedMotion());
 
   const scene = SCENES[sceneIdx];
 
@@ -205,6 +206,7 @@ export function CampaignFilm({
                 <motion.img
                   src={scene.image}
                   alt={scene.product.name}
+                  decoding="async"
                   initial={{ scale: 1.08, opacity: 0.6 }}
                   animate={{ scale: 1, opacity: 1 }}
                   transition={{ duration: 3.4, ease: EASE_OUT }}

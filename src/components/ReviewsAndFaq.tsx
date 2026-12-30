@@ -1,6 +1,7 @@
-import { useState } from 'react';
+﻿import { useState } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { Star, Plus, Minus, CheckCircle2 } from 'lucide-react';
+import { WHATSAPP_DISPLAY, WHATSAPP_URL } from '../config';
 
 const REVIEWS = [
   {
@@ -102,7 +103,7 @@ export function ReviewsAndFaq() {
                   <span className="font-semibold text-[#0E0E0D]">
                     {rev.name} • {rev.city}
                   </span>
-                  <span className="text-[#8E8C84]">{rev.item}</span>
+                  <span className="text-[#6E6D66]">{rev.item}</span>
                 </div>
               </div>
             ))}
@@ -124,12 +125,12 @@ export function ReviewsAndFaq() {
             <p className="text-xs text-[#5C5B57] leading-relaxed pt-1">
               Une question spécifique ? Contactez-nous sur WhatsApp au{' '}
               <a
-                href="https://wa.me/212621963172"
+                href={WHATSAPP_URL}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="font-semibold text-[#0E0E0D] underline underline-offset-4"
               >
-                06 21 96 31 72
+                {WHATSAPP_DISPLAY}
               </a>
               .
             </p>
@@ -143,6 +144,8 @@ export function ReviewsAndFaq() {
                   <button
                     type="button"
                     onClick={() => setOpenFaq(isOpen ? null : idx)}
+                    aria-expanded={isOpen}
+                    aria-controls={`faq-panel-${idx}`}
                     className="w-full flex items-center justify-between gap-4 text-left cursor-pointer"
                   >
                     <span className="text-xs sm:text-sm font-semibold text-[#0E0E0D]">
@@ -160,6 +163,8 @@ export function ReviewsAndFaq() {
                   <AnimatePresence initial={false}>
                     {isOpen && (
                       <motion.div
+                        id={`faq-panel-${idx}`}
+                        role="region"
                         initial={{ height: 0, opacity: 0 }}
                         animate={{ height: 'auto', opacity: 1 }}
                         exit={{ height: 0, opacity: 0 }}

@@ -1,7 +1,8 @@
-import { useState, useEffect } from 'react';
+﻿import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { X, ShieldCheck, Truck, Ruler, Check } from 'lucide-react';
 import { Product, Size } from '../data/products';
+import { useDialogFocus } from '../hooks/useDialogFocus';
 
 interface ProductModalProps {
   product: Product | null;
@@ -20,6 +21,7 @@ export function ProductModal({
   const [color, setColor] = useState<string>('');
   const [added, setAdded] = useState(false);
   const [showSizeGuide, setShowSizeGuide] = useState(false);
+  const dialogRef = useDialogFocus<HTMLDivElement>(!!product, onClose);
 
   useEffect(() => {
     if (product) {
@@ -29,14 +31,6 @@ export function ProductModal({
       setShowSizeGuide(false);
     }
   }, [product]);
-
-  useEffect(() => {
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
-    };
-    window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
-  }, [onClose]);
 
   useEffect(() => {
     if (!product) return;
@@ -76,6 +70,8 @@ export function ProductModal({
 
           {/* Dialog */}
           <motion.div
+            ref={dialogRef}
+            tabIndex={-1}
             role="dialog"
             aria-modal="true"
             aria-label={product.name}
@@ -100,6 +96,7 @@ export function ProductModal({
               <img
                 src={product.image}
                 alt={`${product.name} - ${color}`}
+                decoding="async"
                 style={{ filter: activeFilter }}
                 className="h-full w-full object-cover object-center transition-[filter] duration-300 ease-[cubic-bezier(0.23,1,0.32,1)]"
               />
@@ -140,7 +137,7 @@ export function ProductModal({
                     {product.price} DH
                   </span>
                   {product.compareAtPrice && (
-                    <span className="text-sm text-[#8E8C84] line-through">
+                    <span className="text-sm text-[#6E6D66] line-through">
                       {product.compareAtPrice} DH
                     </span>
                   )}
@@ -162,6 +159,8 @@ export function ProductModal({
                         <button
                           key={swatch.name}
                           type="button"
+                          aria-label={`Couleur ${swatch.name}`}
+                          aria-pressed={active}
                           onClick={() => setColor(swatch.name)}
                           className={`h-6 w-6 rounded-full border transition-transform cursor-pointer ${
                             active
@@ -236,6 +235,7 @@ export function ProductModal({
                         <button
                           key={s}
                           type="button"
+                          aria-pressed={active}
                           onClick={() => setSize(s)}
                           className={`relative h-10 rounded-xl text-xs font-semibold transition-colors cursor-pointer ${
                             active
