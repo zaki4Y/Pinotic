@@ -2,7 +2,7 @@
 // fichier compilé `api/orders.js` et n'ajoute pas l'extension lui-même.
 // TypeScript (moduleResolution bundler) et Vite résolvent `.js` vers le `.ts`.
 import { MOROCCAN_CITIES, PRODUCTS, type Size } from '../src/data/products.js';
-import { FREE_SHIPPING_THRESHOLD, SHIPPING_FEE } from '../src/config.js';
+import { FREE_SHIPPING_THRESHOLD, SHIPPING_FEE, SITE_URL } from '../src/config.js';
 
 interface ApiRequest {
   method?: string;
@@ -21,6 +21,7 @@ interface ApiResponse {
 interface ReservedOrderLine {
   id: string;
   name: string;
+  image: string;
   size: Size;
   color: string;
   quantity: number;
@@ -289,6 +290,7 @@ function validateOrderPayload(payload: Record<string, unknown>): ValidationResul
     items.push({
       id: product.id,
       name: product.name,
+      image: `${SITE_URL}${product.image}`,
       size: sizeRaw as Size,
       color,
       quantity,

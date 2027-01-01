@@ -133,6 +133,235 @@ function sanitizeCell_(value) {
 }
 
 /**
+ * Échappe les valeurs dynamiques avant insertion dans l'email HTML :
+ * aucune donnée du payload ne doit être interprétée comme du HTML.
+ */
+function escapeHtml_(value) {
+  return String(value == null ? '' : value)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+/**
+ * Formate un montant de façon sûre en DH (valeur invalide → 0 DH).
+ */
+function formatPrice_(value) {
+  const amount = Number(value);
+  const safeAmount = isFinite(amount) ? amount : 0;
+  const rounded = Math.round(safeAmount * 100) / 100;
+  return String(rounded) + ' DH';
+}
+
+/**
+ * Formate un montant agrégé en DH ; affiche « — DH » si la valeur est absente
+ * ou invalide (cohérent avec le corps texte de l'email).
+ */
+function formatPriceOrDash_(value) {
+  return typeof value === 'number' && isFinite(value) ? formatPrice_(value) : '— DH';
+}
+
+/**
+ * N'accepte comme image qu'une URL HTTPS absolue pointant vers un fichier
+ * image connu (webp/jpg/jpeg/png), longueur bornée. Le reste est ignoré :
+ * fallback texte sans image cassée.
+ */
+function isValidImageUrl_(value) {
+  return (
+    typeof value === 'string' &&
+    value.length <= 500 &&
+    /^https:\/\/[^\s"'<>]+\.(?:webp|jpe?g|png)(?:\?[^\s"'<>]*)?$/i.test(value)
+  );
+}
+
+/**
+ * Construit l'email HTML de notification (tables + styles inline, largeur 600px,
+ * compatible Gmail). Toutes les valeurs dynamiques passent par escapeHtml_.
+ */
+function buildNotificationHtml_(data) {
+  const font = 'Arial, Helvetica, sans-serif';
+  const orderId = escapeHtml_(data.orderId);
+  const status = escapeHtml_(data.status);
+  const customer = data.customer || {};
+  const items = Array.isArray(data.items) ? data.items : [];
+  const emailSubject = 'Nouvelle commande PINOTIC ' + String(data.orderId == null ? '' : data.orderId);
+
+  const itemRows = items
+    .map(function (item) {
+      const safeItem = item || {};
+      const name = escapeHtml_(safeItem.name);
+      const size = escapeHtml_(String(safeItem.size == null ? '' : safeItem.size).trim() || '—');
+      const quantity = Number(safeItem.quantity) || 0;
+      const lineTotal = formatPrice_(safeItem.lineTotal);
+
+      const metaParts = [];
+      if (safeItem.color != null && String(safeItem.color).trim().length > 0) {
+        metaParts.push(escapeHtml_(safeItem.color));
+      }
+      metaParts.push('Taille ' + size);
+      metaParts.push('Qté ' + quantity);
+      const metaLine = metaParts.join(' &middot; ');
+
+      const hasImage = isValidImageUrl_(safeItem.image);
+      // La cellule miniature est toujours émise (largeur fixe) pour que les
+      // lignes avec et sans image restent alignées sur les mêmes colonnes.
+      const imageCell =
+        '<td width="80" valign="top" style="width:80px;padding:12px 12px 12px 0;border-bottom:1px solid #E5E3DC;">' +
+        (hasImage
+          ? '<img src="' + escapeHtml_(safeItem.image) + '" width="64" alt="' + name + '" ' +
+            'style="display:block;width:64px;height:auto;border-radius:8px;border:1px solid #E5E3DC;background-color:#FFFFFF;">'
+          : '&nbsp;') +
+        '</td>';
+
+      return (
+        '<tr>' +
+        imageCell +
+        '<td valign="top" style="padding:12px 12px 12px 0;border-bottom:1px solid #E5E3DC;font-family:' + font + ';">' +
+        '<div style="font-size:15px;font-weight:bold;color:#0E0E0D;line-height:1.3;margin:0 0 4px 0;overflow-wrap:anywhere;word-break:break-word;">' + name + '</div>' +
+        '<div style="font-size:13px;color:#6B6B65;line-height:1.4;">' + metaLine + '</div>' +
+        '</td>' +
+        '<td valign="top" align="right" style="padding:12px 0;border-bottom:1px solid #E5E3DC;white-space:nowrap;font-family:' + font + ';font-size:14px;font-weight:bold;color:#0E0E0D;">' +
+        lineTotal +
+        '</td>' +
+        '</tr>'
+      );
+    })
+    .join('');
+
+  const itemsHtml =
+    itemRows ||
+    '<tr><td style="padding:12px 0;font-family:' + font + ';font-size:14px;color:#6B6B65;">Aucun article.</td></tr>';
+
+  const phoneValue = customer.phone == null ? '' : String(customer.phone);
+  const phoneHref = escapeHtml_(phoneValue.replace(/[^\d+]/g, ''));
+  const clientRow = function (label, valueHtml) {
+    return (
+      '<tr>' +
+      '<td width="110" valign="top" style="width:110px;padding:8px 12px;font-family:' + font + ';font-size:12px;text-transform:uppercase;letter-spacing:1px;color:#6B6B65;">' +
+      escapeHtml_(label) +
+      '</td>' +
+      '<td valign="top" style="padding:8px 12px;font-family:' + font + ';font-size:14px;color:#0E0E0D;line-height:1.4;overflow-wrap:anywhere;">' +
+      valueHtml +
+      '</td>' +
+      '</tr>'
+    );
+  };
+
+  const clientRows = [
+    clientRow('Nom', escapeHtml_(customer.name)),
+    clientRow(
+      'Téléphone',
+      '<a href="tel:' + phoneHref + '" style="color:#0E0E0D;text-decoration:underline;">' + escapeHtml_(phoneValue) + '</a>'
+    ),
+    clientRow('Ville', escapeHtml_(customer.city)),
+    clientRow('Adresse', escapeHtml_(customer.address)),
+  ].join('');
+
+  let shippingLabel = '— DH';
+  if (typeof data.shipping === 'number' && isFinite(data.shipping)) {
+    shippingLabel = data.shipping === 0 ? 'Gratuite' : formatPrice_(data.shipping);
+  }
+
+  const totalsRow = function (label, value, isTotal) {
+    if (isTotal) {
+      return (
+        '<tr>' +
+        '<td valign="top" style="padding:12px 0 0 0;border-top:2px solid #0E0E0D;font-family:' + font + ';font-size:15px;font-weight:bold;color:#0E0E0D;">' +
+        escapeHtml_(label) +
+        '</td>' +
+        '<td valign="top" align="right" style="padding:12px 0 0 0;border-top:2px solid #0E0E0D;white-space:nowrap;font-family:' + font + ';font-size:18px;font-weight:bold;color:#0E0E0D;">' +
+        escapeHtml_(value) +
+        '</td>' +
+        '</tr>'
+      );
+    }
+    return (
+      '<tr>' +
+      '<td valign="top" style="padding:6px 0;font-family:' + font + ';font-size:14px;color:#6B6B65;">' +
+      escapeHtml_(label) +
+      '</td>' +
+      '<td valign="top" align="right" style="padding:6px 0;white-space:nowrap;font-family:' + font + ';font-size:14px;color:#0E0E0D;">' +
+      escapeHtml_(value) +
+      '</td>' +
+      '</tr>'
+    );
+  };
+
+  const totalsHtml = [
+    totalsRow('Sous-total', formatPriceOrDash_(data.subtotal), false),
+    totalsRow('Livraison', shippingLabel, false),
+    totalsRow('Total à payer à la livraison', formatPriceOrDash_(data.total), true),
+  ].join('');
+
+  const buttonHtml =
+    typeof data.sheetUrl === 'string' && /^https:\/\//.test(data.sheetUrl)
+      ? '<tr><td align="center" style="padding:20px 32px 8px 32px;">' +
+        '<a href="' + escapeHtml_(data.sheetUrl) + '" style="display:inline-block;padding:12px 22px;background-color:#0E0E0D;color:#FFFFFF;border-radius:8px;font-family:' + font + ';font-size:14px;font-weight:bold;text-decoration:none;">Ouvrir le Sheet</a>' +
+        '</td></tr>'
+      : '';
+
+  return [
+    '<!DOCTYPE html>',
+    '<html lang="fr">',
+    '<head>',
+    '<meta charset="utf-8">',
+    '<meta name="viewport" content="width=device-width, initial-scale=1">',
+    '<title>' + escapeHtml_(emailSubject) + '</title>',
+    '</head>',
+    '<body style="margin:0;padding:0;background-color:#FAF9F6;font-family:' + font + ';color:#0E0E0D;">',
+    '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="width:100%;background-color:#FAF9F6;padding:24px 12px;">',
+    '<tr><td align="center">',
+    '<table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0" style="width:100%;max-width:600px;background-color:#FFFFFF;border:1px solid #E5E3DC;border-radius:12px;overflow:hidden;">',
+
+    // Header sombre : marque, titre, numéro de commande, statut.
+    '<tr><td style="background-color:#0E0E0D;padding:28px 32px 24px 32px;">',
+    '<div style="font-family:' + font + ';font-size:20px;font-weight:bold;letter-spacing:4px;color:#B8A88A;margin:0 0 14px 0;">PINOTIC</div>',
+    '<div style="font-family:' + font + ';font-size:12px;font-weight:bold;letter-spacing:1px;text-transform:uppercase;color:#B8A88A;margin:0 0 6px 0;">Nouvelle commande</div>',
+    '<div style="font-family:' + font + ';font-size:26px;font-weight:bold;color:#FFFFFF;line-height:1.2;margin:0 0 12px 0;">' + orderId + '</div>',
+    '<span style="display:inline-block;padding:4px 12px;border-radius:999px;background-color:#B8A88A;color:#0E0E0D;font-family:' + font + ';font-size:12px;font-weight:bold;">' + status + '</span>',
+    '</td></tr>',
+
+    // Articles avec miniature produit.
+    '<tr><td style="padding:24px 32px 8px 32px;">',
+    '<div style="font-family:' + font + ';font-size:12px;font-weight:bold;letter-spacing:1px;text-transform:uppercase;color:#6B6B65;margin:0 0 8px 0;">Articles</div>',
+    '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="width:100%;border-collapse:collapse;">',
+    itemsHtml,
+    '</table>',
+    '</td></tr>',
+
+    // Coordonnées client.
+    '<tr><td style="padding:16px 32px 8px 32px;">',
+    '<div style="font-family:' + font + ';font-size:12px;font-weight:bold;letter-spacing:1px;text-transform:uppercase;color:#6B6B65;margin:0 0 8px 0;">Client</div>',
+    '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="width:100%;border-collapse:collapse;background-color:#FAF9F6;border:1px solid #E5E3DC;border-radius:8px;">',
+    clientRows,
+    '</table>',
+    '</td></tr>',
+
+    // Totaux.
+    '<tr><td style="padding:16px 32px 8px 32px;">',
+    '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="width:100%;border-collapse:collapse;">',
+    totalsHtml,
+    '</table>',
+    '</td></tr>',
+
+    buttonHtml,
+
+    // Pied de page.
+    '<tr><td style="padding:16px 32px 28px 32px;">',
+    '<div style="font-family:' + font + ';font-size:12px;color:#6B6B65;line-height:1.5;">Notification automatique PINOTIC — le lien vers le Sheet est réservé au compte propriétaire.</div>',
+    '</td></tr>',
+
+    '</table>',
+    '</td></tr>',
+    '</table>',
+    '</body>',
+    '</html>',
+  ].join('\n');
+}
+
+/**
  * Construit une réponse JSON (Apps Script renvoie toujours un HTTP 200).
  */
 function jsonResponse(payload) {
@@ -158,8 +387,9 @@ function getSpreadsheet_() {
 /**
  * Récupère l'onglet `orders` ou lève une erreur explicite s'il manque.
  */
-function getOrdersSheet_() {
-  const sheet = getSpreadsheet_().getSheetByName(SHEET_NAME);
+function getOrdersSheet_(spreadsheet) {
+  const book = spreadsheet || getSpreadsheet_();
+  const sheet = book.getSheetByName(SHEET_NAME);
   if (!sheet) {
     throw new Error('Onglet "' + SHEET_NAME + '" introuvable. Exécutez setup() dans le classeur.');
   }
@@ -206,6 +436,10 @@ function validatePayload_(body) {
       return false;
     }
   }
+
+  // Téléphone : chiffres, espaces, points ou tirets, avec `+` initial optionnel.
+  // Bloque toute chaîne arbitraire injectée dans la colonne `téléphone`.
+  if (!/^\+?[0-9\s.\-]{8,20}$/.test(customer.phone.trim())) return false;
 
   if (typeof body.articles !== 'string' || body.articles.trim().length === 0) return false;
   if (typeof body.total !== 'number' || !isFinite(body.total)) return false;
@@ -274,7 +508,8 @@ function doPost(e) {
     }
 
     // 6. Génération de l'identifiant et ajout de la ligne dans le Sheet.
-    const sheet = getOrdersSheet_();
+    const spreadsheet = getSpreadsheet_();
+    const sheet = getOrdersSheet_(spreadsheet);
     const now = new Date();
     const orderId = nextOrderId_(sheet, now);
     const dateLabel = Utilities.formatDate(now, TIMEZONE, 'yyyy-MM-dd HH:mm');
@@ -335,10 +570,30 @@ function doPost(e) {
           'Total : ' + total + ' DH',
         ].join('\n');
 
+        // Lien direct vers l'onglet `orders` (valable pour le compte propriétaire).
+        const sheetUrl =
+          'https://docs.google.com/spreadsheets/d/' +
+          spreadsheet.getId() +
+          '/edit#gid=' +
+          sheet.getSheetId();
+
+        const emailHtml = buildNotificationHtml_({
+          orderId: orderId,
+          status: STATUS_DEFAULT,
+          customer: { name: name, phone: phone, city: city, address: address },
+          items: body.items,
+          subtotal: body.subtotal,
+          shipping: body.shipping,
+          total: total,
+          sheetUrl: sheetUrl,
+        });
+
         MailApp.sendEmail({
           to: recipient,
-          subject: 'Nouvelle commande PINOTIC ' + orderId + ' — ' + total + ' DH',
+          name: 'PINOTIC',
+          subject: 'Nouvelle commande PINOTIC ' + orderId + ' — ' + formatPrice_(total),
           body: emailBody,
+          htmlBody: emailHtml,
         });
       }
     } catch (mailError) {
@@ -383,6 +638,8 @@ function testDoPost() {
       {
         id: 'test-article',
         name: 'Article Test',
+        // Domaine à aligner sur `SITE_URL` (`src/config.ts`) si le domaine change.
+        image: 'https://pinotic.vercel.app/images/hoodie-noir.webp',
         size: 'M',
         color: 'Noir Profond',
         quantity: 1,
