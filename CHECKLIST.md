@@ -88,19 +88,48 @@
 
 ---
 
-## BACKLOG — Réservation de commande (Google Sheets) — À FAIRE
+## Réservation de commande (Google Sheets) — fait (01/01/2027)
 
 > L-idée l-m5tara: commande katsjjel f Google Sheet private 9bel WhatsApp, b numéro + statut, bla stock hold f l-bidaya. (Supabase = option mora ila volume kber.)
 
-- [ ] **Enregistrer les commandes + numéro/statut (réservation)** — code prêt f repo, setup manuel (Sheet + Apps Script + env Vercel) baqi
-  - [ ] Google Sheet privé, onglet `orders`: `N° commande | Date | Client | Téléphone | Ville | Adresse | Articles | Total (DH) | Statut | Note` (machi published CSV — fih data clients)
-  - [x] Apps Script webhook `doPost` + secret token + notification email (ou Telegram) l kol commande jdida — script prêt dans `docs/orders-apps-script.gs`, déploiement manuel restant
+- [x] **Enregistrer les commandes + numéro/statut (réservation)** — Sheet + Apps Script + env Vercel + tests + push faits (01/01/2027)
+  - [x] Google Sheet privé, onglet `orders`: `N° commande | Date | Client | Téléphone | Ville | Adresse | Articles | Total (DH) | Statut | Note` (machi published CSV — fih data clients) — restylé (Option A: en-têtes FR, header noir, formats `dd/MM/yyyy HH:mm`/`@`/`#,##0" DH"`, couleurs statut, filtre, colonne 1 + ligne 1 figées)
+  - [x] Apps Script webhook `doPost` + secret token + notification email (ou Telegram) l kol commande jdida — script dans `docs/orders-apps-script.gs`, déployé (Version 6, `setup()` idempotent + ré-exécuter après mise à jour)
   - [x] Vercel Function `/api/orders`: validation articles + recalcul total depuis `PRODUCTS`, rate limit, honeypot, fallback WhatsApp si API down
-  - [ ] Env vars Vercel: `ORDERS_WEBHOOK_URL`, `ORDERS_WEBHOOK_SECRET` (server-side, machi `VITE_`)
+  - [x] Env vars Vercel: `ORDERS_WEBHOOK_URL`, `ORDERS_WEBHOOK_SECRET` (server-side, machi `VITE_`) — en place (Production)
   - [x] Checkout UI: bouton « Réserver ma commande » → écran de confirmation avec numéro (ex. `PN-2701-0001`) + résumé + bouton WhatsApp (message avec numéro) ; panier vidé après enregistrement
   - [x] Statuts dans le Sheet: `En attente` / `Confirmée` / `Expédiée` / `Livrée` / `Annulée`
   - [x] Mettre à jour `src/legal.ts` (confidentialité + CGV): commandes stockées dans Google Sheets + durée de conservation
   - [x] CSS/UI confirmation: prévoir aussi bouton « Copier le message » si WhatsApp bloqué
   - [ ] (Phase 2, optionnel) Réserver le stock 24h + expiration auto + page admin simple
-  - [x] Mettre à jour `README.md` / `AGENTS.md` / `vercel.json` si besoin (env vars, function) + tests + push — docs à jour, tests + push restent à faire
-  - [ ] Setup manuel : déployer Apps Script + renseigner `ORDERS_WEBHOOK_URL` / `ORDERS_WEBHOOK_SECRET` sur Vercel + test commande réelle
+  - [x] Mettre à jour `README.md` / `AGENTS.md` / `vercel.json` si besoin (env vars, function) + tests + push — faits (commits `6c158f2` / `3ddfa7e` / `6fc52e7` poussés)
+  - [x] Setup manuel : déployer Apps Script (V6) + renseigner `ORDERS_WEBHOOK_URL` / `ORDERS_WEBHOOK_SECRET` sur Vercel + test commande réelle — fait (`PN-2701-0003` validée, lignes de test supprimées, fuseau forcée UTC+1)
+
+---
+
+## WHATSAPP — Meta Cloud API (Option 2) vs wacrm — recherche 01/01/2027
+
+> Décision: **Option 2** (Meta Cloud API direct mn `api/orders.ts`, bla wacrm) hiya l'fabor daba.
+> wacrm = option mora ila WhatsApp ywelli canal kbir (volume + team). L'joj 3ndhom nafs l'prérequis Meta.
+
+### wacrm — `ArnasDon/wacrm` (notes de recherche, machi plan d'action)
+- Repo: https://github.com/ArnasDon/wacrm — MIT, TypeScript, Next.js 16 + React 19 + Supabase + Meta Cloud API (officiel). ~5.3k ⭐ / 8.5k forks, v0.8.2, quasi mono-maintainer (`ArnasDon`), site `fabulacrm.tech` (managed payant).
+- Features: shared inbox, contacts/tags, pipelines Kanban, broadcasts (templates Meta), automations no-code, AI replies (BYO key OpenAI/Anthropic), dashboard, team/roles, REST `/api/v1` + MCP server.
+- ⚠️ UI machi FR (EN/KO/PT/ES), données chez Supabase (RGPD / loi 09-08), dépend Meta, khass fork + pin version (machi auto-deploy `main`).
+- Critères l ykoun mobrim: >20–30 conversations/jour, 2+ agents, bghit drops/broadcasts/pipeline. Ila 3ndek hadchi → fork + deploy + API `/api/v1` (contact + deal + template).
+
+### Option 2 — Meta Cloud API direct (l'fabor daba)
+Prérequis (une seule fois):
+- [ ] Meta Business + vérification entreprise (RC/ICE) — fabor
+- [ ] Numéro WhatsApp dédié l business — API Cloud ma katkhedemch m3a l'app WhatsApp normal 3la nafs l'numéro (coexistence Maroc à vérifier) — SIM prépayée rkhissa
+- [ ] WABA + moyen de paiement f Meta Billing Hub (carte internationale active)
+- [ ] Créer + faire approuver templates **utility**:
+  - [ ] `order_confirmation` → client (n° commande, total, délai 24–48h, paiement à la livraison)
+  - [ ] (optionnel) `new_order_admin` → gérant (l'fabor: notif admin tb9a email — 0 DH)
+- [ ] Env vars Vercel (server-side, machi `VITE_`): `WHATSAPP_TOKEN` (system user permanent), `WHATSAPP_PHONE_NUMBER_ID`, `WHATSAPP_TEMPLATE_CONFIRMATION`, (optionnel) `WHATSAPP_ADMIN_NUMBER` + `.env.example` + docs
+- [ ] `api/orders.ts`: mora l'enregistrement dyal l'commande → POST Graph API `https://graph.facebook.com/vXX.X/<PHONE_NUMBER_ID>/messages` b template; **non bloquant** (timeout court, erreur logged, commande ma tetfachlch), fallback WhatsApp actuel yb9a
+- [ ] Webhook réponses clients (optionnel l-bidaya): GET verify + POST signature `X-Hub-Signature-256` (`META_APP_SECRET`) → forward replies l email/Sheet
+- [ ] Mettre à jour `src/legal.ts` (privacy: n° tél envoyé l Meta/WhatsApp) + `AGENTS.md` + `README.md`
+- [ ] Tests: commande test → template `delivered` (statut webhook), cas erreur (token/template) → commande kaytsejjl 7ta hiya, `delivered_at` f Sheet/logs
+- **Coûts** (tarifs Maroc USD, effectifs 1 oct 2026): utility **$0.023/msg** (~0.22 DH), marketing $0.0414, service $0.023 walakin **1 000 service msgs/mois fabor** / numéro; inbound client→business fabor; ghir **delivered** kaytkhelles; 0 abonnement, 0 nouveau coût infra (Vercel déjà 3ndek). Estimation: 50 commandes/mois × 1 msg utility ≈ **$1.15 (~11 DH/mois)**; 100 ≈ ~22 DH/mois.
+- Sources: `developers.facebook.com/docs/whatsapp/pricing` (rate card USD 1 oct 2026) · `github.com/ArnasDon/wacrm`
