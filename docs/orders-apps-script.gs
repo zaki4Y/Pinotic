@@ -42,7 +42,10 @@
 
 const SHEET_NAME = 'orders';
 const HEADERS = ['N° commande', 'Date', 'Client', 'Téléphone', 'Ville', 'Adresse', 'Articles', 'Total (DH)', 'Statut', 'Note'];
-const TIMEZONE = 'Africa/Casablanca';
+// Fuseau UTC+1 permanent (Alger) : Google Sheets/Apps Script applique l'ancien
+// fuseau de Casablanca (GMT+00:00 en hiver), ce qui décalait l'heure des
+// commandes d'une heure. Le Maroc étant à GMT+1 hors Ramadan, on force UTC+1.
+const TIMEZONE = 'Africa/Algiers';
 const STATUTS = ['En attente', 'Confirmée', 'Expédiée', 'Livrée', 'Annulée'];
 const STATUS_DEFAULT = 'En attente';
 
