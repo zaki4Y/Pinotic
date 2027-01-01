@@ -92,14 +92,15 @@
 
 > L-idée l-m5tara: commande katsjjel f Google Sheet private 9bel WhatsApp, b numéro + statut, bla stock hold f l-bidaya. (Supabase = option mora ila volume kber.)
 
-- [ ] **Enregistrer les commandes + numéro/statut (réservation)**
+- [ ] **Enregistrer les commandes + numéro/statut (réservation)** — code prêt f repo, setup manuel (Sheet + Apps Script + env Vercel) baqi
   - [ ] Google Sheet privé, onglet `orders`: `order_id | date | nom | téléphone | ville | adresse | articles | total | statut | note` (machi published CSV — fih data clients)
-  - [ ] Apps Script webhook `doPost` + secret token + notification email (ou Telegram) l kol commande jdida
-  - [ ] Vercel Function `/api/orders`: validation articles + recalcul total depuis `PRODUCTS`, rate limit, honeypot, fallback WhatsApp si API down
+  - [x] Apps Script webhook `doPost` + secret token + notification email (ou Telegram) l kol commande jdida — script prêt dans `docs/orders-apps-script.gs`, déploiement manuel restant
+  - [x] Vercel Function `/api/orders`: validation articles + recalcul total depuis `PRODUCTS`, rate limit, honeypot, fallback WhatsApp si API down
   - [ ] Env vars Vercel: `ORDERS_WEBHOOK_URL`, `ORDERS_WEBHOOK_SECRET` (server-side, machi `VITE_`)
-  - [ ] Checkout UI: bouton « Réserver ma commande » → écran de confirmation avec numéro (ex. `PN-2601-0001`) + résumé + bouton WhatsApp (message avec numéro) ; panier vidé après enregistrement
-  - [ ] Statuts dans le Sheet: `En attente` / `Confirmée` / `Expédiée` / `Livrée` / `Annulée`
-  - [ ] Mettre à jour `src/legal.ts` (confidentialité + CGV): commandes stockées dans Google Sheets + durée de conservation
-  - [ ] CSS/UI confirmation: prévoir aussi bouton « Copier le message » si WhatsApp bloqué
+  - [x] Checkout UI: bouton « Réserver ma commande » → écran de confirmation avec numéro (ex. `PN-2701-0001`) + résumé + bouton WhatsApp (message avec numéro) ; panier vidé après enregistrement
+  - [x] Statuts dans le Sheet: `En attente` / `Confirmée` / `Expédiée` / `Livrée` / `Annulée`
+  - [x] Mettre à jour `src/legal.ts` (confidentialité + CGV): commandes stockées dans Google Sheets + durée de conservation
+  - [x] CSS/UI confirmation: prévoir aussi bouton « Copier le message » si WhatsApp bloqué
   - [ ] (Phase 2, optionnel) Réserver le stock 24h + expiration auto + page admin simple
-  - [ ] Mettre à jour `README.md` / `AGENTS.md` / `vercel.json` si besoin (env vars, function) + tests + push
+  - [x] Mettre à jour `README.md` / `AGENTS.md` / `vercel.json` si besoin (env vars, function) + tests + push — docs à jour, tests + push restent à faire
+  - [ ] Setup manuel : déployer Apps Script + renseigner `ORDERS_WEBHOOK_URL` / `ORDERS_WEBHOOK_SECRET` sur Vercel + test commande réelle

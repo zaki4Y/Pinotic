@@ -88,7 +88,7 @@ export const LEGAL_DOCS: LegalDoc[] = [
     title: 'Conditions générales de vente',
     description:
       'Conditions générales de vente PINOTIC : commande, prix, paiement à la livraison, livraison au Maroc et droits applicables.',
-    updated: 'Décembre 2026',
+    updated: 'Janvier 2027',
     sections: [
       {
         heading: 'Champ d’application',
@@ -107,8 +107,9 @@ export const LEGAL_DOCS: LegalDoc[] = [
       {
         heading: 'Commande',
         paragraphs: [
-          `La commande peut être passée depuis le panier du site, qui génère un récapitulatif envoyé sur WhatsApp, ou directement par WhatsApp au ${WHATSAPP_DISPLAY}.`,
-          'La commande est considérée comme confirmée après vérification des articles, de la taille, du coloris et de l’adresse de livraison avec notre équipe. PINOTIC peut contacter le client par téléphone ou WhatsApp pour confirmer la commande.',
+          `La commande peut être passée depuis le panier du site : le récapitulatif y est d’abord enregistré avec un numéro de commande de type PN-2701-0001 et le statut « En attente », puis le client peut envoyer ce récapitulatif sur WhatsApp au ${WHATSAPP_DISPLAY} pour accélérer le traitement. Elle peut aussi être passée directement par WhatsApp au ${WHATSAPP_DISPLAY}.`,
+          'La commande reste au statut « En attente » tant qu’elle n’a pas été confirmée. La confirmation est effectuée par notre équipe après vérification des articles, de la taille, du coloris et de l’adresse de livraison, par téléphone ou WhatsApp. La commande confirmée est ensuite préparée et expédiée.',
+          'Le numéro de commande permet de suivre la réservation auprès de notre service client.',
         ],
       },
       {
@@ -154,7 +155,7 @@ export const LEGAL_DOCS: LegalDoc[] = [
     title: 'Politique de confidentialité',
     description:
       'Politique de confidentialité PINOTIC : données collectées pour les commandes COD, stockage local du panier, droits des clients.',
-    updated: 'Décembre 2026',
+    updated: 'Janvier 2027',
     sections: [
       {
         heading: 'Données que nous traitons',
@@ -166,26 +167,29 @@ export const LEGAL_DOCS: LegalDoc[] = [
           'Contact : numéro de téléphone (WhatsApp)',
           'Livraison : ville et adresse',
           'Commande : articles, tailles, coloris et quantités',
+          'Commande : numéro de commande, statut, date de la commande et note interne éventuelle',
         ],
       },
       {
         heading: 'Pourquoi ces données sont utilisées',
         paragraphs: [
           'Ces informations servent uniquement à confirmer la commande, préparer le colis, organiser la livraison avec notre transporteur et assurer le service après-vente (échanges, réclamations).',
-          'En validant son panier, le client transmet lui-même son récapitulatif de commande via WhatsApp, un service tiers édité par Meta dont les propres règles de confidentialité s’appliquent.',
+          'Lorsque le client valide son panier, le formulaire enregistre la commande côté serveur (numéro, statut « En attente » et récapitulatif) afin de permettre sa confirmation par notre équipe et le suivi de son statut. L’envoi du récapitulatif sur WhatsApp reste optionnel : il permet d’accélérer le traitement, et WhatsApp est un service tiers édité par Meta dont les propres règles de confidentialité s’appliquent.',
         ],
       },
       {
         heading: 'Transmission à des tiers',
         paragraphs: [
           'Les coordonnées de livraison (nom, téléphone, ville, adresse) sont transmises uniquement au livreur ou au transporteur chargé d’acheminer le colis.',
+          'Les informations de commande sont hébergées via Google Sheets (Google) dans un tableur privé accessible uniquement à PINOTIC. Le site est hébergé par Vercel (Vercel Inc.), qui traite techniquement la requête d’enregistrement de la commande.',
           'PINOTIC ne vend, ne loue et ne partage aucune donnée personnelle à des fins commerciales ou publicitaires.',
         ],
       },
       {
         heading: 'Conservation',
         paragraphs: [
-          'Les informations liées à une commande sont conservées pendant la durée nécessaire au traitement de la livraison, aux échanges éventuels et au respect de nos obligations légales et comptables.',
+          'Les commandes enregistrées dans le tableur sont conservées pendant 12 mois après la livraison (ou après la dernière interaction si la commande n’est pas livrée ou est annulée), puis supprimées.',
+          'Les données nécessaires au traitement des échanges et au respect de nos obligations légales et comptables peuvent être conservées plus longtemps conformément à la loi.',
         ],
       },
       {
@@ -211,7 +215,7 @@ export const LEGAL_DOCS: LegalDoc[] = [
       {
         heading: 'Sécurité',
         paragraphs: [
-          'PINOTIC met en œuvre des mesures raisonnables pour protéger les informations confiées contre la perte, l’usage abusif ou l’accès non autorisé. Le site est servi en HTTPS.',
+          'PINOTIC met en œuvre des mesures raisonnables pour protéger les informations confiées contre la perte, l’usage abusif ou l’accès non autorisé. Le site est servi en HTTPS. L’accès au tableur des commandes est restreint et protégé par une vérification d’autorisation côté serveur.',
         ],
       },
     ],

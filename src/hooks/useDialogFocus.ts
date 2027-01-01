@@ -60,9 +60,19 @@ export function useDialogFocus<T extends HTMLElement>(
       }
     };
 
+    const handleFocusIn = (event: FocusEvent) => {
+      if (!node) return;
+      const target = event.target;
+      if (target instanceof Node && node.contains(target)) return;
+      const fallback = getFocusable()[0] ?? node;
+      fallback.focus();
+    };
+
     document.addEventListener('keydown', handleKeyDown);
+    document.addEventListener('focusin', handleFocusIn);
     return () => {
       document.removeEventListener('keydown', handleKeyDown);
+      document.removeEventListener('focusin', handleFocusIn);
       previous?.focus?.();
     };
   }, [active]);
