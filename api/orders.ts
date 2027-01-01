@@ -1,5 +1,8 @@
-import { MOROCCAN_CITIES, PRODUCTS, type Size } from '../src/data/products';
-import { FREE_SHIPPING_THRESHOLD, SHIPPING_FEE } from '../src/config';
+// Extensions `.js` explicites : le runtime Node (ESM) de Vercel exécute le
+// fichier compilé `api/orders.js` et n'ajoute pas l'extension lui-même.
+// TypeScript (moduleResolution bundler) et Vite résolvent `.js` vers le `.ts`.
+import { MOROCCAN_CITIES, PRODUCTS, type Size } from '../src/data/products.js';
+import { FREE_SHIPPING_THRESHOLD, SHIPPING_FEE } from '../src/config.js';
 
 interface ApiRequest {
   method?: string;
