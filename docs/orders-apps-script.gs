@@ -12,7 +12,11 @@
  * 2. Dans ce classeur : Extensions → Apps Script.
  * 3. Supprimer le contenu par défaut (Code.gs) et coller tout ce fichier.
  * 4. Enregistrer, puis exécuter la fonction `setup()` (autoriser les permissions demandées).
- *    Elle crée l'onglet `orders`, les en-têtes et la liste de statuts.
+ *    Elle crée (ou met à jour) l'onglet `orders` : en-têtes, mise en forme (styles
+ *    d'en-tête et de données, largeurs, formats date/téléphone/total, couleurs de
+ *    statut en mise en forme conditionnelle, lignes alternées), volets figés
+ *    (ligne 1 + colonne 1), validation des statuts, filtre, couleur d'onglet et
+ *    masquage des autres onglets vides.
  * 5. Paramètres du projet (roue dentée) → Propriétés du script → Ajouter :
  *    - Propriété : WEBHOOK_SECRET
  *    - Valeur : une chaîne aléatoire longue (ex. 40+ caractères aléatoires)
@@ -29,13 +33,15 @@
  *
  * IMPORTANT : après toute modification de ce script, créer une nouvelle version
  * du déploiement (Déployer → Gérer les déploiements → Modifier → Nouvelle version).
+ * Si le Sheet existe déjà, ré-exécuter aussi `setup()` pour réappliquer les
+ * en-têtes et la mise en forme (sans toucher aux données existantes).
  *
  * Test manuel : exécuter `testDoPost()` dans l'éditeur Apps Script (ajoute une
  * vraie ligne de commande fictive et envoie un email).
  */
 
 const SHEET_NAME = 'orders';
-const HEADERS = ['order_id', 'date', 'nom', 'téléphone', 'ville', 'adresse', 'articles', 'total', 'statut', 'note'];
+const HEADERS = ['N° commande', 'Date', 'Client', 'Téléphone', 'Ville', 'Adresse', 'Articles', 'Total (DH)', 'Statut', 'Note'];
 const TIMEZONE = 'Africa/Casablanca';
 const STATUTS = ['En attente', 'Confirmée', 'Expédiée', 'Livrée', 'Annulée'];
 const STATUS_DEFAULT = 'En attente';
@@ -44,13 +50,41 @@ const WEBHOOK_SECRET_PROPERTY = 'WEBHOOK_SECRET';
 const SPREADSHEET_ID_PROPERTY = 'SPREADSHEET_ID';
 const MAX_BODY_CHARS = 64000;
 const LOCK_TIMEOUT_MS = 10000;
-const LAST_ROW_FOR_VALIDATION = 1000;
-const COLUMN_WIDTHS = [140, 150, 170, 130, 120, 260, 420, 90, 130, 220];
+// Largeur (px) par colonne, dans l'ordre de HEADERS (ignorée si la liste est plus courte).
+const COLUMN_WIDTHS = [150, 150, 170, 130, 120, 240, 360, 110, 130, 240];
+// Colonnes dont le contenu long passe automatiquement à la ligne.
+const WRAP_COLUMNS = ['Client', 'Adresse', 'Articles', 'Note'];
+// Couleurs de fond/texte par libellé de statut (mise en forme conditionnelle).
+// Les clés doivent rester alignées sur STATUTS (vérifié dans styleOrdersSheet_).
+const STATUS_STYLES = {
+  'En attente': { background: '#FEF3C7', fontColor: '#92400E' },
+  'Confirmée': { background: '#DBEAFE', fontColor: '#1E40AF' },
+  'Expédiée': { background: '#EDE9FE', fontColor: '#5B21B6' },
+  'Livrée': { background: '#DCFCE7', fontColor: '#166534' },
+  'Annulée': { background: '#FEE2E2', fontColor: '#991B1B' },
+};
+
+/**
+ * Alignement horizontal d'une colonne (en-tête et données) :
+ * centré pour Date / Téléphone / Statut, à droite pour Total (DH), à gauche sinon.
+ */
+function columnAlignment_(header) {
+  if (header === 'Date' || header === 'Téléphone' || header === 'Statut') return 'center';
+  if (header === 'Total (DH)') return 'right';
+  return 'left';
+}
+
+/**
+ * Nombre de lignes de données sous la ligne d'en-tête (lignes 2 à maxRows).
+ */
+function dataRowCount_(sheet) {
+  return Math.max(1, sheet.getMaxRows() - 1);
+}
 
 /**
  * Initialise (ou met à jour) l'onglet `orders`.
- * Idempotent : ne touche jamais aux données existantes, réapplique seulement
- * les en-têtes, leur mise en forme et la validation de la colonne `statut`.
+ * Idempotent : ne touche jamais aux valeurs des données existantes, réapplique
+ * seulement les en-têtes, la mise en forme, la validation des statuts et le filtre.
  */
 function setup() {
   const spreadsheet = SpreadsheetApp.getActiveSpreadsheet();
@@ -70,40 +104,153 @@ function setup() {
     sheet = spreadsheet.insertSheet(SHEET_NAME);
   }
 
-  // En-têtes en ligne 1 (gras, fond #F2F2EF, ligne 1 figée).
+  // L'onglet `orders` reste visible et en première position.
+  sheet.showSheet();
+  sheet.activate();
+  spreadsheet.moveActiveSheet(1);
+  sheet.setTabColor('#0E0E0D');
+
+  styleOrdersSheet_(sheet);
+
+  // Masque les autres onglets vides (ex. « Feuille 1 »), sans jamais masquer `orders`.
+  // Un échec de masquage ne doit pas bloquer setup().
+  const sheets = spreadsheet.getSheets();
+  for (let i = 0; i < sheets.length; i++) {
+    const other = sheets[i];
+    if (other.getSheetId() === sheet.getSheetId()) continue;
+    if (other.getLastRow() === 0 && !other.isSheetHidden()) {
+      try {
+        other.hideSheet();
+      } catch (hideError) {
+        Logger.log('Impossible de masquer l\'onglet "' + other.getName() + '" : ' + hideError);
+      }
+    }
+  }
+
+  Logger.log(
+    created
+      ? 'Onglet "orders" créé et configuré (en-têtes, mise en forme, validation des statuts, filtre).'
+      : 'Onglet "orders" mis à jour (en-têtes, mise en forme, validation des statuts et filtre réappliqués).'
+  );
+}
+
+/**
+ * Applique la mise en forme de l'onglet `orders` : en-têtes, largeurs, gel des
+ * volets, formats numériques, validation des statuts, mise en forme
+ * conditionnelle et filtre. Ne modifie aucune valeur des lignes de données.
+ */
+function styleOrdersSheet_(sheet) {
+  const dataRowCount = dataRowCount_(sheet);
+  const maxRows = dataRowCount + 1;
+
+  // En-têtes en ligne 1 : fond sombre, texte blanc gras, bordure basse dorée.
   const headerRange = sheet.getRange(1, 1, 1, HEADERS.length);
   headerRange.setValues([HEADERS]);
   headerRange.setFontWeight('bold');
-  headerRange.setBackground('#F2F2EF');
-  sheet.setFrozenRows(1);
+  headerRange.setFontSize(11);
+  headerRange.setFontColor('#FFFFFF');
+  headerRange.setBackground('#0E0E0D');
+  headerRange.setVerticalAlignment('middle');
+  headerRange.setBorder(
+    false,
+    false,
+    true,
+    false,
+    false,
+    false,
+    '#B8A88A',
+    SpreadsheetApp.BorderStyle.SOLID
+  );
+  sheet.setRowHeight(1, 44);
 
-  // Largeurs de colonnes raisonnables.
-  for (let i = 0; i < COLUMN_WIDTHS.length; i++) {
-    sheet.setColumnWidth(i + 1, COLUMN_WIDTHS[i]);
+  // Alignement des en-têtes + largeurs de colonnes.
+  for (let i = 0; i < HEADERS.length; i++) {
+    headerRange.getCell(1, i + 1).setHorizontalAlignment(columnAlignment_(HEADERS[i]));
+    if (i < COLUMN_WIDTHS.length) {
+      sheet.setColumnWidth(i + 1, COLUMN_WIDTHS[i]);
+    }
   }
 
-  // Colonne `téléphone` au format texte : préserve le 0 initial (0612345678)
-  // et le signe + (+212...), que Sheets transformerait sinon en nombre.
-  const phoneColumn = HEADERS.indexOf('téléphone') + 1;
-  sheet
-    .getRange(2, phoneColumn, LAST_ROW_FOR_VALIDATION - 1, 1)
-    .setNumberFormat('@');
+  // Ligne 1 et colonne 1 figées.
+  sheet.setFrozenRows(1);
+  sheet.setFrozenColumns(1);
 
-  // Validation liste sur la colonne `statut` (colonne 9), lignes 2 à 1000.
-  const statusColumn = HEADERS.indexOf('statut') + 1;
+  // Zone de données A2:J{maxRows} : styles généraux (aucune valeur modifiée).
+  const dataRange = sheet.getRange(2, 1, dataRowCount, HEADERS.length);
+  dataRange.setFontColor('#0E0E0D');
+  dataRange.setFontSize(11);
+  dataRange.setVerticalAlignment('top');
+
+  for (let i = 0; i < HEADERS.length; i++) {
+    const header = HEADERS[i];
+    const columnRange = sheet.getRange(2, i + 1, dataRowCount, 1);
+    columnRange.setHorizontalAlignment(columnAlignment_(header));
+    if (WRAP_COLUMNS.indexOf(header) !== -1) {
+      columnRange.setWrapStrategy(SpreadsheetApp.WrapStrategy.WRAP);
+    }
+  }
+
+  // Colonne `Date` : date + heure lisibles.
+  const dateColumn = HEADERS.indexOf('Date') + 1;
+  sheet.getRange(2, dateColumn, dataRowCount, 1).setNumberFormat('dd/MM/yyyy HH:mm');
+
+  // Colonne `Téléphone` au format texte : préserve le 0 initial (0612345678)
+  // et le signe + (+212...), que Sheets transformerait sinon en nombre.
+  const phoneColumn = HEADERS.indexOf('Téléphone') + 1;
+  sheet.getRange(2, phoneColumn, dataRowCount, 1).setNumberFormat('@');
+
+  // Colonne `Total (DH)` : nombre affiché avec l'unité (reste triable/sommable).
+  const totalColumn = HEADERS.indexOf('Total (DH)') + 1;
+  sheet.getRange(2, totalColumn, dataRowCount, 1).setNumberFormat('#,##0" DH"');
+
+  // Colonne `Note` en italique gris.
+  const noteColumn = HEADERS.indexOf('Note') + 1;
+  sheet.getRange(2, noteColumn, dataRowCount, 1).setFontStyle('italic').setFontColor('#6B6B66');
+
+  // Validation liste sur la colonne `Statut`.
+  const statusColumn = HEADERS.indexOf('Statut') + 1;
+  const statusRange = sheet.getRange(2, statusColumn, dataRowCount, 1);
   const statusRule = SpreadsheetApp.newDataValidation()
     .requireValueInList(STATUTS, true)
     .setAllowInvalid(false)
     .build();
-  sheet
-    .getRange(2, statusColumn, LAST_ROW_FOR_VALIDATION - 1, 1)
-    .setDataValidation(statusRule);
+  statusRange.setDataValidation(statusRule);
 
-  Logger.log(
-    created
-      ? 'Onglet "orders" créé et configuré (en-têtes, validation des statuts).'
-      : 'Onglet "orders" mis à jour (en-têtes et validation des statuts réappliqués).'
+  // Mise en forme conditionnelle : règles de statut d'abord (priorité la plus
+  // haute), puis lignes alternées sur toute la ligne de données.
+  sheet.clearConditionalFormatRules();
+  const conditionalRules = [];
+  for (let i = 0; i < STATUTS.length; i++) {
+    const statusLabel = STATUTS[i];
+    const style = STATUS_STYLES[statusLabel];
+    if (!style) {
+      throw new Error('Style de statut manquant pour "' + statusLabel + '" (STATUS_STYLES).');
+    }
+    conditionalRules.push(
+      SpreadsheetApp.newConditionalFormatRule()
+        .whenTextEqualTo(statusLabel)
+        .setBackground(style.background)
+        .setFontColor(style.fontColor)
+        .setBold(true)
+        .setRanges([statusRange])
+        .build()
+    );
+  }
+  conditionalRules.push(
+    SpreadsheetApp.newConditionalFormatRule()
+      .whenFormulaSatisfied('=AND($A2<>"",MOD(ROW(),2)=0)')
+      .setBackground('#FAF9F6')
+      .setRanges([dataRange])
+      .build()
   );
+  sheet.setConditionalFormatRules(conditionalRules);
+
+  // Filtre sur les en-têtes (supprime le précédent pour rester idempotent).
+  const existingFilter = sheet.getFilter();
+  if (existingFilter) {
+    existingFilter.remove();
+  }
+  sheet.getRange(1, 1, maxRows, HEADERS.length).createFilter();
 }
 
 /**
@@ -438,7 +585,7 @@ function validatePayload_(body) {
   }
 
   // Téléphone : chiffres, espaces, points ou tirets, avec `+` initial optionnel.
-  // Bloque toute chaîne arbitraire injectée dans la colonne `téléphone`.
+  // Bloque toute chaîne arbitraire injectée dans le champ téléphone.
   if (!/^\+?[0-9\s.\-]{8,20}$/.test(customer.phone.trim())) return false;
 
   if (typeof body.articles !== 'string' || body.articles.trim().length === 0) return false;
@@ -512,7 +659,6 @@ function doPost(e) {
     const sheet = getOrdersSheet_(spreadsheet);
     const now = new Date();
     const orderId = nextOrderId_(sheet, now);
-    const dateLabel = Utilities.formatDate(now, TIMEZONE, 'yyyy-MM-dd HH:mm');
 
     const customer = body.customer;
     const name = customer.name.trim();
@@ -523,15 +669,28 @@ function doPost(e) {
     const total = body.total;
 
     const nextRow = sheet.getLastRow() + 1;
-    const phoneColumn = HEADERS.indexOf('téléphone') + 1;
-    // Format texte forcé sur la cellule téléphone de la nouvelle ligne pour
-    // conserver le 0 initial (le reste de la ligne garde son format par défaut).
+    const maxRows = sheet.getMaxRows();
+    // Agrandit le Sheet si la nouvelle ligne dépasse la grille existante.
+    if (maxRows < nextRow) {
+      sheet.insertRowsAfter(maxRows, nextRow - maxRows);
+    }
+
+    // Formats forcés sur la nouvelle ligne : date lisible, téléphone au format
+    // texte (préserve le 0 initial et le signe +) et total en nombre affiché en DH.
+    const dateColumn = HEADERS.indexOf('Date') + 1;
+    const phoneColumn = HEADERS.indexOf('Téléphone') + 1;
+    const totalColumn = HEADERS.indexOf('Total (DH)') + 1;
+    sheet.getRange(nextRow, dateColumn).setNumberFormat('dd/MM/yyyy HH:mm');
     sheet.getRange(nextRow, phoneColumn).setNumberFormat('@');
+    sheet.getRange(nextRow, totalColumn).setNumberFormat('#,##0" DH"');
+
     sheet.getRange(nextRow, 1, 1, HEADERS.length).setValues([
       [
         sanitizeCell_(orderId),
-        sanitizeCell_(dateLabel),
+        now,
         sanitizeCell_(name),
+        // Téléphone non passé par sanitizeCell_ : déjà filtré par validatePayload_
+        // (^\+?[0-9\s.\-]{8,20}$) et écrit au format texte @.
         String(phone),
         sanitizeCell_(city),
         sanitizeCell_(address),

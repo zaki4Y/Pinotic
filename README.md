@@ -38,7 +38,7 @@ Setup manuel pas-à-pas :
 
 1. Créer un Google Sheet **privé**.
 2. Menu Extensions → Apps Script, coller le contenu de `docs/orders-apps-script.gs`.
-3. Exécuter la fonction `setup()` (crée l'onglet `orders` et les en-têtes).
+3. Exécuter la fonction `setup()` : crée l'onglet `orders` (ou le met à jour s'il existe) avec les en-têtes, la mise en forme (largeurs, formats, couleurs de statut, lignes alternées), les volets figés (ligne 1 + colonne 1), le filtre et le masquage des autres onglets vides — sans toucher aux données existantes.
 4. Dans les paramètres du projet Apps Script (Propriétés du script), ajouter `WEBHOOK_SECRET` avec une chaîne aléatoire longue (ex. `openssl rand -hex 32`).
 5. Déployer → Nouveau déploiement → Application Web : Exécuter en tant que « moi », Accès « tout le monde ». Copier l'URL de l'application web.
 6. Sur Vercel, définir `ORDERS_WEBHOOK_URL` (URL copiée) et `ORDERS_WEBHOOK_SECRET` (même valeur que `WEBHOOK_SECRET`) — variables serveur, jamais préfixées `VITE_` (voir `.env.example`) — puis redéployer.
@@ -65,7 +65,7 @@ Après le build, `scripts/prerender.mjs` génère une page HTML statique par pro
 - `src/hooks/useDialogFocus.ts` — focus trap + Escape + restauration du focus pour modal/panier/menu.
 - `src/hooks/useBodyScrollLock.ts` — bloque le scroll de la page quand un overlay est ouvert.
 - `src/lib/motion.ts` — respect de `prefers-reduced-motion`.
-- `src/lib/orders.ts` — helper client `reserveOrder` (POST `/api/orders`, timeout 10 s, ne lève jamais).
+- `src/lib/orders.ts` — helper client `reserveOrder` (POST `/api/orders`, timeout 15 s, ne lève jamais).
 - `api/orders.ts` — Vercel Function Node : validation, recalcul du total, anti-abus, appel du webhook Apps Script.
 - `docs/orders-apps-script.gs` — script Google Apps Script à déployer manuellement (onglet `orders`, `doPost`, numéro `PN-YYMM-NNNN`, notification e-mail).
 - `.env.example` — variables serveur `ORDERS_WEBHOOK_URL` / `ORDERS_WEBHOOK_SECRET` (non préfixées `VITE_`).

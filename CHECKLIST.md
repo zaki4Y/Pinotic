@@ -93,7 +93,7 @@
 > L-idée l-m5tara: commande katsjjel f Google Sheet private 9bel WhatsApp, b numéro + statut, bla stock hold f l-bidaya. (Supabase = option mora ila volume kber.)
 
 - [ ] **Enregistrer les commandes + numéro/statut (réservation)** — code prêt f repo, setup manuel (Sheet + Apps Script + env Vercel) baqi
-  - [ ] Google Sheet privé, onglet `orders`: `order_id | date | nom | téléphone | ville | adresse | articles | total | statut | note` (machi published CSV — fih data clients)
+  - [ ] Google Sheet privé, onglet `orders`: `N° commande | Date | Client | Téléphone | Ville | Adresse | Articles | Total (DH) | Statut | Note` (machi published CSV — fih data clients)
   - [x] Apps Script webhook `doPost` + secret token + notification email (ou Telegram) l kol commande jdida — script prêt dans `docs/orders-apps-script.gs`, déploiement manuel restant
   - [x] Vercel Function `/api/orders`: validation articles + recalcul total depuis `PRODUCTS`, rate limit, honeypot, fallback WhatsApp si API down
   - [ ] Env vars Vercel: `ORDERS_WEBHOOK_URL`, `ORDERS_WEBHOOK_SECRET` (server-side, machi `VITE_`)
