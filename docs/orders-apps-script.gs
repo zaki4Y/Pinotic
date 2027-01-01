@@ -661,6 +661,11 @@ function doPost(e) {
     const spreadsheet = getSpreadsheet_();
     const sheet = getOrdersSheet_(spreadsheet);
     const now = new Date();
+    // Date/heure locale formatée explicitement dans `TIMEZONE` (UTC+1) : écrire
+    // l'objet Date directement laissait Apps Script convertir selon un fuseau
+    // décalé (ancien Casablanca GMT+0), donc la chaîne « yyyy-MM-dd HH:mm » est
+    // parsée par Sheets dans le fuseau du classeur (UTC+1).
+    const dateLabel = Utilities.formatDate(now, TIMEZONE, 'yyyy-MM-dd HH:mm');
     const orderId = nextOrderId_(sheet, now);
 
     const customer = body.customer;
@@ -690,7 +695,7 @@ function doPost(e) {
     sheet.getRange(nextRow, 1, 1, HEADERS.length).setValues([
       [
         sanitizeCell_(orderId),
-        now,
+        sanitizeCell_(dateLabel),
         sanitizeCell_(name),
         // Téléphone non passé par sanitizeCell_ : déjà filtré par validatePayload_
         // (^\+?[0-9\s.\-]{8,20}$) et écrit au format texte @.
